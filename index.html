@@ -345,6 +345,17 @@
 @media(max-width:355px){#shell:has(.bj-home-v3)>main{padding-inline:11px}.bj-v3-tool{font-size:13px;gap:7px}.bj-v3-glyph{width:30px;height:30px}.bj-v3-hero-grid{gap:3px}.bj-v3-counter{min-width:84px;padding-right:9px}.bj-v3-names{font-size:21px}}
 /* Small screens and large fonts retain scrolling instead of clipping controls. */
 
+
+/* Home-only invitation to the Bridehood WhatsApp updates community. */
+.bj-home-v3 .bj-community-invite{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 11px;border:1px solid #d8e5d9;background:linear-gradient(125deg,#f5faf5,#fbfdf9);border-radius:13px;text-align:right;color:var(--ink);text-decoration:none;font-family:inherit}
+.bj-home-v3 .bj-community-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#e3f4e8;color:#238452}
+.bj-home-v3 .bj-community-copy{display:flex;flex-direction:column;min-width:0;gap:2px;flex:1}
+.bj-home-v3 .bj-community-copy strong{font-size:12.5px;font-weight:700;line-height:1.3}
+.bj-home-v3 .bj-community-copy small{font-size:10.5px;color:var(--muted);line-height:1.3}
+.bj-home-v3 .bj-community-arrow{font-size:21px;color:#4c896b}
+.bj-home-v3 .bj-community-invite:focus-visible{outline:2px solid #238452;outline-offset:2px}
+@media(max-height:730px){.bj-home-v3 .bj-community-invite{min-height:42px;padding:5px 9px}.bj-home-v3 .bj-community-icon{width:30px;height:30px;flex-basis:30px}}
+
 </style>
 <link rel="stylesheet" href="glass.css">
 </head>
@@ -1197,6 +1208,10 @@ function renderHome(){
  });
  html+='</div></section>';
  html+='<button type="button" class="bj-v3-more" data-tab="sideEvents" aria-label="אירועים נלווים"><span><strong>'+esc(bjText('home','eventsTitle','אירועים נלווים'))+'</strong><small>'+esc(bjText('home','eventsSubtitle','הפרשת חלה · מקווה · מסיבת רווקות'))+'</small></span><b aria-hidden="true">‹</b></button>';
+ html+='<a class="bj-community-invite" href="https://chat.whatsapp.com/BuVp95z2G9oG1slsQ1MOa0" target="_blank" rel="noopener noreferrer" aria-label="הצטרפות לקבוצת העדכונים של קהילת Bridehood בוואטסאפ">'
+   +'<span class="bj-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.5 7.5L3 21l1.8-4.9a8.5 8.5 0 1 1 15.7-4.4Z"/><path d="M8.4 8.3c.2 3.3 3 6 6.4 7 .9.1 1.5-.6 1.8-1.2l-2.5-1.4-1.1 1c-1.4-.6-2.5-1.6-3.1-3l.8-1.1-1-2.3c-.6-.2-1.1.2-1.3 1Z"/></svg></span>'
+   +'<span class="bj-community-copy"><strong>בואו לקהילת העדכונים שלנו ♡</strong><small>עדכונים, טיפים והפתעות לכלות ולזוגות</small></span>'
+   +'<span class="bj-community-arrow" aria-hidden="true">‹</span></a>';
  return html+'</div>';
 }
 
