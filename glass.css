@@ -345,3 +345,228 @@ html {-webkit-text-size-adjust:100%;text-size-adjust:100%}
   letter-spacing:normal;
   overflow-wrap:anywhere;
 }
+
+/* Bridehood quote editor visual v2 — reference-inspired editorial layout, scoped to checker only. */
+#main #bjq-root {
+  margin:15px 0 8px;
+  width:100%;
+  max-height:50dvh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  border-radius:17px;
+  border:1px solid #e3d7c8;
+  background:#f8f4ed;
+  box-shadow:0 4px 20px #4a382111;
+  color:#332820;
+}
+#main #bjq-root,
+#main #bjq-root :is(button,select,input,label,summary) {
+  font-family:'Assistant',Arial,system-ui,sans-serif!important;
+  letter-spacing:normal!important;
+}
+#main #bjq-root *{box-sizing:border-box}
+#main #bjq-root .bjq-widget{
+  background:#f8f4ed;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  padding:16px 15px 14px;
+  font-size:14px;
+  line-height:1.45;
+  color:#332820;
+}
+#main #bjq-root .bjq-title{
+  display:block;
+  text-align:center;
+  margin:0 0 18px;
+  padding-bottom:13px;
+  border-bottom:1px solid #d8c9b8;
+}
+#main #bjq-root .bjq-kicker{
+  direction:ltr;
+  color:#9a7b5f;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.19em!important;
+  margin-bottom:5px;
+}
+#main #bjq-root .bjq-title h3{
+  font-family:'Assistant',Arial,sans-serif!important;
+  color:#26211f;
+  font-size:26px!important;
+  font-weight:700!important;
+  line-height:1.14;
+  margin:0 0 3px;
+}
+#main #bjq-root .bjq-title h3 em{
+  color:#967457;
+  font-family:inherit;
+  font-weight:700;
+  font-style:normal;
+}
+#main #bjq-root .bjq-title>p{
+  color:#806c5a;
+  font-size:12px;
+  font-weight:400;
+  margin:0 0 7px;
+  line-height:1.4;
+}
+#main #bjq-root .bjq-title-note{
+  display:inline-block;
+  background:#eee2d2;
+  color:#60452f;
+  padding:4px 13px;
+  border-radius:3px;
+  font-size:11px;
+  font-weight:600;
+}
+#main #bjq-root .bjq-form{display:flex;flex-direction:column;gap:12px}
+#main #bjq-root .bjq-step{margin:0}
+#main #bjq-root .bjq-step-head,
+#main #bjq-root .bjq-includes summary{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
+  padding:0 0 6px;
+  border-bottom:1px solid #d5c5b2;
+  margin-bottom:7px;
+  font-size:14px!important;
+  line-height:1.25;
+  font-weight:700!important;
+  color:#31251d;
+  cursor:default;
+}
+#main #bjq-root .bjq-num{
+  font-family:'Assistant',Arial,sans-serif!important;
+  color:#a78a70;
+  font-size:16px!important;
+  font-weight:400!important;
+  line-height:1.2;
+  font-variant-numeric:tabular-nums;
+  direction:ltr;
+}
+#main #bjq-root .bjq-step-head>label,
+#main #bjq-root .bjq-includes-label{
+  color:#31251d;
+  font-size:14px!important;
+  font-weight:700!important;
+  margin:0;
+}
+#main #bjq-root .bjq-step-head small{
+  margin-inline-start:auto;
+  color:#947d68;
+  font-size:11px!important;
+  font-weight:400;
+}
+#main #bjq-root .bjq-expand-hint{
+  margin-inline-start:auto;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  font-size:10.5px!important;
+  color:#967f6c;
+  font-weight:400!important;
+}
+#main #bjq-root .bjq-includes summary{cursor:pointer}
+#main #bjq-root :is(#bjq-supplier,#bjq-variant,#bjq-extra,#bjq-price){
+  display:block;
+  width:100%;
+  max-width:none;
+  margin:0;
+  min-height:40px;
+  padding:7px 12px;
+  background:#fffdf9;
+  border:1px solid #d8c9b8;
+  border-radius:8px;
+  color:#31251d;
+  box-shadow:none;
+  font:500 14px/1.3 'Assistant',Arial,sans-serif!important;
+  text-align:right;
+}
+#main #bjq-root :is(#bjq-supplier,#bjq-variant){direction:rtl}
+#main #bjq-root #bjq-price{font-size:18px!important;padding-inline-end:14px;padding-inline-start:32px;min-height:44px;direction:ltr;text-align:right}
+#main #bjq-root .bjq-amount{position:relative}
+#main #bjq-root .bjq-amount>span{
+  left:12px;
+  color:#92735b;
+  font-size:17px;
+  font-weight:600;
+}
+#main #bjq-root .bjq-includes{
+  display:block;
+  padding:0;
+  margin:0;
+  background:transparent;
+  border:0;
+  border-radius:0;
+}
+#main #bjq-root .bjq-includes summary::after{content:none}
+#main #bjq-root .bjq-disabled{color:#31251d}
+#main #bjq-root .bjq-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+#main #bjq-root .bjq-chips label{
+  display:flex;
+  min-width:0;
+  align-items:center;
+  gap:6px;
+  border:1px solid #e0d3c2;
+  border-radius:7px;
+  background:#fffdf9;
+  color:#46372c;
+  padding:7px 8px;
+  font-size:12px!important;
+  line-height:1.3;
+  font-weight:500;
+}
+#main #bjq-root .bjq-chips label:has(input:checked){
+  background:#ede4d7;
+  border-color:#a78c73;
+}
+#main #bjq-root .bjq-chips input{
+  width:15px;height:15px;margin:0;flex-shrink:0;
+  accent-color:#765b43;
+}
+#main #bjq-root #bjq-extra{margin-top:8px;font-size:12px!important}
+#main #bjq-root .bjq-judge{
+  min-height:43px;
+  width:100%;
+  border:0;
+  border-radius:7px;
+  background:#312721;
+  color:#fffaf2;
+  box-shadow:none;
+  font-size:15px!important;
+  font-weight:700!important;
+  line-height:1.2;
+}
+#main #bjq-root .bjq-judge:disabled{opacity:.5}
+#main #bjq-root .bjq-error{font-size:12px;color:#a44832;margin:0}
+#main #bjq-root .bjq-result{
+  background:#fffaf3;
+  border:1px solid #dfcfbb;
+  border-radius:10px;
+  padding:12px 11px 10px;
+  margin:0;
+}
+#main #bjq-root .bjq-result-kicker{text-align:center;color:#9c7d61;font-size:11px!important;font-weight:700;margin:0 0 7px!important}
+#main #bjq-root .bjq-verdict-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;color:#3b2c21;font-size:14px!important}
+#main #bjq-root .bjq-verdict-head strong{font-size:15px;font-weight:700}
+#main #bjq-root .bjq-verdict-head>span{font-size:13px}
+#main #bjq-root .bjq-track{height:10px;border:0;border-radius:4px;margin:19px 7px 7px;background:linear-gradient(to left,#6b9167 0%,#b4b776 42%,#dfb075 73%,#b9685d 100%)}
+#main #bjq-root .bjq-pin{width:14px;height:19px;border:2px solid #fff7ea;border-radius:3px;background:#32271f;box-shadow:0 1px 5px #31272140}
+#main #bjq-root .bjq-track-legend{font-size:11px;color:#856d58;margin:0 0 11px}
+#main #bjq-root .bjq-result p{font-size:12px;line-height:1.5;margin:6px 0}
+#main #bjq-root .bjq-price-range b{font-size:14px}
+#main #bjq-root .bjq-price-range small{font-size:11px;color:#856d58}
+#main #bjq-root .bjq-note{color:#806d5c}
+#main #bjq-root .bjq-check{margin-top:9px;padding:9px 10px;background:#f0e6da;border:1px solid #dfcfbb;border-radius:6px}
+#main #bjq-root .bjq-check b{font-weight:700;font-size:12px}
+#main #bjq-root .bjq-check p{margin:4px 0 0}
+#main #bjq-root .bjq-disclaimer{display:block;color:#8a7562;font-size:10.5px;line-height:1.5;margin:13px 0 0}
+@media(max-width:370px){
+  #main #bjq-root .bjq-widget{padding:13px 11px}
+  #main #bjq-root .bjq-chips{grid-template-columns:minmax(0,1fr)}
+  #main #bjq-root .bjq-title h3{font-size:23px!important}
+}
