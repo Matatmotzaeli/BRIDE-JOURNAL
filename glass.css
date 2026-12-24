@@ -570,3 +570,11 @@ html {-webkit-text-size-adjust:100%;text-size-adjust:100%}
   #main #bjq-root .bjq-chips{grid-template-columns:minmax(0,1fr)}
   #main #bjq-root .bjq-title h3{font-size:23px!important}
 }
+
+/* Quote comparison extras: compact and consistent with Bridehood cards. */
+#main #bjq-root .bjq-optional,
+#main #bjq-root .bjq-guests{display:flex;align-items:center;gap:7px;font:500 12px/1.5 'Assistant',Arial,sans-serif;color:#584637}
+#main #bjq-root .bjq-optional input{accent-color:#765b43;width:15px;height:15px;flex:none}
+#main #bjq-root .bjq-guests{display:block}
+#main #bjq-root #bjq-guests{display:block;width:100%;min-height:39px;margin-top:5px;padding:7px 11px;background:#fffdf9;border:1px solid #d8c9b8;border-radius:8px;color:#31251d;font:500 14px/1.3 'Assistant',Arial,sans-serif}
+#main #bjq-root .bjq-addons-info{font:400 11px/1.55 'Assistant',Arial,sans-serif;color:#806d5c;margin:5px 0 9px}
