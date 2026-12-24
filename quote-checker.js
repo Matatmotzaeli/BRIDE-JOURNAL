@@ -8,7 +8,7 @@ const byId=id=>all.find(x=>x.id===id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Number(n).toLocaleString("he-IL",{maximumFractionDigits:2});
 const unitRange=v=>v.max===0?"ללא תשלום":v.max===null?fmt(v.min)+" ₪ ומעלה":v.approx||v.min===v.max?"כ־"+fmt(v.min)+" ₪":fmt(v.min)+"–"+fmt(v.max)+" ₪";
-const state={itemId:"",variantId:"",includes:[],extra:"",price:"",verdict:null};
+const state={itemId:"",variantId:"",includes:[],extra:"",price:"",guests:"",thursday:false,verdict:null,compared:null};
 function judge(price,v){
  const min=v.min,max=v.max;
  if(max===0)return price===0?{level:"good",label:"ללא תשלום — בדיוק לפי המחירון",pos:0.04}:{level:"bad",label:"בדקו מדוע מבקשים תשלום",pos:.96};
@@ -22,8 +22,42 @@ function judge(price,v){
  if(price<=max*1.15)return {level:"warn",label:"מעל הטווח — כדאי להתמקח",pos};
  return {level:"bad",label:"גבוה משמעותית — כדאי להשוות",pos};
 }
+
+/* Match the uploaded Bridehood (3) calculator: selected priced inclusions expand the benchmark range. */
+function effectiveRange(item,variant){
+ const out={...variant,baseMin:variant.min,baseMax:variant.max,extrasMin:0,extrasMax:0,extrasList:[],uncountedExtra:false};
+ if(item.id==="hall" && state.thursday && variant.id!=="periphery"){
+  out.min+=40; if(out.max!==null)out.max+=70;
+  out.baseMin=out.min;out.baseMax=out.max;
+ }
+ const mapped=EXTRA_PRICES[item.id]||{};
+ const guestCount=Number(state.guests);
+ item.includes.forEach((name,index)=>{
+  if(!state.includes.includes(name))return;
+  const spec=mapped[index];
+  if(!spec || (spec.onlyVariant && spec.onlyVariant!==variant.id))return;
+  let lo,hi;
+  if(spec.total){
+   if(!(guestCount>0)){out.uncountedExtra=true;return;}
+   lo=spec.total[0]/guestCount;hi=spec.total[1]/guestCount;
+  }else if(spec.add){
+   lo=spec.add[0];hi=spec.add[1];
+  }else return;
+  out.extrasMin+=lo;out.extrasMax+=hi;
+  out.extrasList.push({name,min:lo,max:hi,perGuest:!!spec.total});
+ });
+ out.extrasMin=Math.round(out.extrasMin*100)/100;
+ out.extrasMax=Math.round(out.extrasMax*100)/100;
+ out.min+=out.extrasMin;
+ if(out.max!==null)out.max+=out.extrasMax;
+ return out;
+}
+function extraSummary(variant,unit){
+ return variant.extrasList.map(x=>x.name+" +"+fmt(x.min)+(x.min!==x.max?"–"+fmt(x.max):"")+" ₪"+(unit==="למנה"?" למנה":"")).join(" · ");
+}
 function render(){
  const item=byId(state.itemId); if(item && !item.variants.some(v=>v.id===state.variantId))state.variantId=item.variants[0].id; const v=item?(item.variants.find(x=>x.id===state.variantId)||item.variants[0]):null;
+ const effective=item&&v?effectiveRange(item,v):null;
  const options='<option value="">בחרו ספק מהרשימה</option>'+GROUPS.map(group=>'<optgroup label="'+esc(group.group)+'">'+group.items.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===state.itemId?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</optgroup>').join('');
  const variants=item&&item.variants.length>1
    ?'<div class="bjq-step bjq-variant-step"><div class="bjq-step-head"><span class="bjq-num">02</span><label for="bjq-variant">איזה סוג בדיוק?</label></div><select id="bjq-variant">'+item.variants.map(x=>'<option value="'+x.id+'" '+(x.id===state.variantId?'selected':'')+'>'+esc(x.label)+'</option>').join('')+'</select></div>'
@@ -31,29 +65,34 @@ function render(){
  const inc=item
    ?'<details class="bjq-includes"><summary><span class="bjq-num">0'+(variants?'3':'2')+'</span><span class="bjq-includes-label">מה כלול בהצעה?</span><span class="bjq-expand-hint">סמנו מה יש <span aria-hidden="true">⌄</span></span></summary><div class="bjq-chips">'+item.includes.map(x=>'<label><input type="checkbox" data-bjq-include="'+esc(x)+'" '+(state.includes.includes(x)?'checked':'')+'><span>'+esc(x)+'</span></label>').join('')+'</div><input type="text" id="bjq-extra" placeholder="פירוט נוסף שלא מופיע ברשימה" value="'+esc(state.extra)+'"></details>'
    :'<div class="bjq-step bjq-includes bjq-disabled"><div class="bjq-step-head"><span class="bjq-num">02</span><span>מה כלול בהצעה?</span><small>לאחר בחירת ספק</small></div></div>';
- const verdict=state.verdict&&item&&v
-  ?'<section class="bjq-result" id="bjq-result" role="status" aria-live="polite"><p class="bjq-result-kicker">פסק הדין</p><div class="bjq-verdict-head"><strong>'+esc(state.verdict.label)+'</strong><span>'+fmt(Number(state.price))+' ₪</span></div><div class="bjq-track" role="img" aria-label="מיקום ההצעה בטווח המחירים"><div class="bjq-pin" style="right:'+Math.round(state.verdict.pos*100)+'%"></div></div><div class="bjq-track-legend"><span>זול</span><span>בתוך הטווח</span><span>יקר</span></div><p class="bjq-price-range">טווח המחירון: <b>'+esc(unitRange(v))+'</b> <small>· '+esc(item.unit)+(v.approx?' · מחיר מקורב':'')+'</small></p><p class="bjq-note">הטווח הוא נקודת השוואה, ולא מדד לאיכות הספק או למה שכלול בהצעה.</p><div class="bjq-check"><b>לפני שחותמים, בודקים</b><p>'+esc(item.checks.slice(0,2).join(' '))+'</p></div></section>'
+ const verdict=state.verdict&&item&&v&&effective
+  ?'<section class="bjq-result" id="bjq-result" role="status" aria-live="polite"><p class="bjq-result-kicker">פסק הדין</p><div class="bjq-verdict-head"><strong>'+esc(state.verdict.label)+'</strong><span>'+fmt(Number(state.price))+' ₪</span></div><div class="bjq-track" role="img" aria-label="מיקום ההצעה בטווח המחירים"><div class="bjq-pin" style="right:'+Math.round(state.verdict.pos*100)+'%"></div></div><div class="bjq-track-legend"><span>זול</span><span>בתוך הטווח</span><span>יקר</span></div><p class="bjq-price-range">טווח להשוואה: <b>'+esc(unitRange(effective))+'</b> <small>· '+esc(item.unit)+(effective.approx?' · מחיר מקורב':'')+'</small></p>'
+   +(effective.extrasList.length?'<p class="bjq-note">בסיס: '+esc(unitRange({...v,min:effective.baseMin,max:effective.baseMax}))+' · התוספות: '+esc(extraSummary(effective,item.unit))+'</p>':'')
+   +(effective.uncountedExtra?'<p class="bjq-note">שימו לב: תוספת לאולם שמחולקת בין האורחים לא נכללה בחישוב, כי לא הוזן מספר אורחים.</p>':'')
+   +'<p class="bjq-note">משווים את המחיר הכולל מול טווח שכולל את התוספות המתומחרות שסימנתם. זהו מחירון ייחוס ולא מדד לאיכות.</p><div class="bjq-check"><b>לפני שחותמים, בודקים</b><p>'+esc(item.checks.slice(0,2).join(' '))+'</p></div></section>'
   :'';
- return '<section class="bjq-widget" aria-label="בודק הצעות מחיר"><header class="bjq-title"><div class="bjq-kicker">THE BRIDEHOOD COMMUNITY</div><h3>יצאתם <em>פראיירים?</em></h3><p>בודק הצעות המחיר של BRIDEHOOD</p><div class="bjq-title-note">ספק + מחיר = פסק דין</div></header><div class="bjq-form"><div class="bjq-step"><div class="bjq-step-head"><span class="bjq-num">01</span><label for="bjq-supplier">איזה ספק?</label></div><select id="bjq-supplier">'+options+'</select></div>'+variants+inc+'<div class="bjq-step"><div class="bjq-step-head"><span class="bjq-num">0'+(variants?'4':'3')+'</span><label for="bjq-price">כמה ביקשו מכם?</label><small>'+(item?esc(item.unit):'המחיר בהצעה')+'</small></div><div class="bjq-amount"><input id="bjq-price" type="number" min="0" step="any" inputmode="decimal" placeholder="הסכום שקיבלתם" value="'+esc(state.price)+'" '+(!item?'disabled':'')+'><span>₪</span></div></div><button class="bjq-judge" type="button" id="bjq-judge" '+(!item?'disabled':'')+'>תנו לי פסק דין</button><p class="bjq-error" id="bjq-error" hidden></p>'+verdict+'</div><p class="bjq-disclaimer">טווחי ייחוס מתוך מחירון BRIDEHOOD לשנת 2026. אזור, ביקוש ותכולת ההצעה עשויים להשפיע על המחיר.</p></section>';
+ return '<section class="bjq-widget" aria-label="בודק הצעות מחיר"><header class="bjq-title"><div class="bjq-kicker">THE BRIDEHOOD COMMUNITY</div><h3>יצאתם <em>פראיירים?</em></h3><p>בודק הצעות המחיר של BRIDEHOOD</p><div class="bjq-title-note">ספק + מחיר = פסק דין</div></header><div class="bjq-form"><div class="bjq-step"><div class="bjq-step-head"><span class="bjq-num">01</span><label for="bjq-supplier">איזה ספק?</label></div><select id="bjq-supplier">'+options+'</select></div>'+variants+(item&&item.id==="hall"?'<label class="bjq-optional"><input type="checkbox" id="bjq-thursday" '+(state.thursday?'checked':'')+'>החתונה ביום חמישי (במרכז מוסיף 40–70 ₪ למנה)</label>':'')+inc+(item&&(item.id==="hall"||item.id==="alcohol")?'<label class="bjq-field bjq-guests">כמה אורחים בערך? (לא חובה)<input id="bjq-guests" type="number" min="1" step="1" inputmode="numeric" placeholder="מספר אורחים" value="'+esc(state.guests)+'"></label>':'')+'<div class="bjq-step"><div class="bjq-step-head"><span class="bjq-num">0'+(variants?'4':'3')+'</span><label for="bjq-price">כמה ביקשו מכם?</label><small>'+(item?esc(item.unit):'המחיר בהצעה')+'</small></div><div class="bjq-amount"><input id="bjq-price" type="number" min="0" step="any" inputmode="decimal" placeholder="הסכום שקיבלתם" value="'+esc(state.price)+'" '+(!item?'disabled':'')+'><span>₪</span></div></div><button class="bjq-judge" type="button" id="bjq-judge" '+(!item?'disabled':'')+'>תנו לי פסק דין</button><p class="bjq-error" id="bjq-error" hidden></p>'+verdict+'</div><p class="bjq-disclaimer">טווחי ייחוס מתוך מחירון BRIDEHOOD לשנת 2026. אזור, ביקוש ותכולת ההצעה עשויים להשפיע על המחיר.</p></section>';
 }
 function refresh(){let el=document.getElementById("bjq-root");if(el)el.innerHTML=render();}
 document.addEventListener("change",e=>{
  if(!e.target.closest("#bjq-root"))return;
- if(e.target.id==="bjq-supplier"){state.itemId=e.target.value;state.variantId=byId(state.itemId)?.variants[0]?.id||"";state.includes=[];state.extra="";state.price="";state.verdict=null;refresh();}
+ if(e.target.id==="bjq-supplier"){state.itemId=e.target.value;state.variantId=byId(state.itemId)?.variants[0]?.id||"";state.includes=[];state.extra="";state.price="";state.guests="";state.thursday=false;state.verdict=null;refresh();}
  if(e.target.id==="bjq-variant"){state.variantId=e.target.value;state.verdict=null;refresh();}
- if(e.target.hasAttribute("data-bjq-include")){let x=e.target.getAttribute("data-bjq-include");state.includes=e.target.checked?[...state.includes,x]:state.includes.filter(y=>y!==x);}
+ if(e.target.id==="bjq-thursday"){state.thursday=e.target.checked;state.verdict=null;}
+ if(e.target.hasAttribute("data-bjq-include")){let x=e.target.getAttribute("data-bjq-include");state.includes=e.target.checked?[...state.includes,x]:state.includes.filter(y=>y!==x);state.verdict=null;let result=document.getElementById("bjq-result");if(result)result.remove();}
 });
 document.addEventListener("input",e=>{
  if(!e.target.closest("#bjq-root"))return;
  if(e.target.id==="bjq-price"){state.price=e.target.value;state.verdict=null;let result=document.getElementById("bjq-result");if(result)result.remove();}
  if(e.target.id==="bjq-extra")state.extra=e.target.value;
+ if(e.target.id==="bjq-guests"){state.guests=e.target.value;state.verdict=null;let result=document.getElementById("bjq-result");if(result)result.remove();}
 });
 document.addEventListener("click",e=>{
  if(e.target.id!=="bjq-judge"||!e.target.closest("#bjq-root"))return;
  let item=byId(state.itemId),v=item?.variants.find(x=>x.id===state.variantId),price=Number(state.price);
  let error=document.getElementById("bjq-error");
  if(!item||!v||state.price===""||!Number.isFinite(price)||price<0){error.hidden=false;error.textContent="בחרו ספק והזינו מחיר תקין כדי לקבל פסק דין.";return;}
- state.verdict=judge(price,v);
+ state.verdict=judge(price,effectiveRange(item,v));
  // Preserve user's selected inclusions and any expanded section across the verdict refresh.
  let expanded=document.querySelector("#bjq-root .bjq-includes")?.open;
  refresh();
