@@ -373,6 +373,47 @@
 #authScreen .bj-auth-status[data-kind="success"]{background:#eff8ef;border-color:#b9d8b9}
 #authScreen button:disabled{opacity:.6;cursor:wait}
 .bj-auth-final{font-size:12px!important;color:var(--rose-900)!important;background:var(--rose-50);padding:8px 10px;border-radius:9px;margin:8px 0!important}
+
+/* BRIDEHOOD quote checker: contained below existing saved suppliers, max half viewport. */
+#bjq-root{margin-top:12px;max-height:50dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#bjq-root .bjq-widget{background:linear-gradient(135deg,#fffdfb,#f8f4f0);border:1px solid var(--border);border-radius:16px;padding:12px;box-shadow:0 3px 12px rgba(50,40,30,.04);font-family:var(--journal-font,system-ui);color:var(--ink);font-size:12px}
+#bjq-root .bjq-title{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:11px}
+#bjq-root .bjq-title h3{font-size:16px;font-weight:800;color:var(--rose-900);line-height:1.2;margin:0}
+#bjq-root .bjq-title p{font-size:11px;color:var(--muted);margin:3px 0 0}
+#bjq-root .bjq-title>span{width:33px;height:33px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--rose-50);color:var(--rose-900);font-size:19px;font-weight:600}
+#bjq-root .bjq-form{display:grid;gap:9px}
+#bjq-root .bjq-field{display:block;font-size:12px;font-weight:700;color:var(--ink);line-height:1.5}
+#bjq-root .bjq-field small{font-size:10.5px;font-weight:400;color:var(--muted)}
+#bjq-root .bjq-field select,#bjq-root .bjq-amount input,#bjq-root #bjq-extra{display:block;width:100%;min-height:36px;margin-top:4px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--ink);padding:6px 9px;font-size:12px;font-family:inherit}
+#bjq-root .bjq-field select{direction:rtl}
+#bjq-root .bjq-amount{position:relative}
+#bjq-root .bjq-amount input{padding-left:25px;font-size:16px;font-weight:700;direction:ltr;text-align:right}
+#bjq-root .bjq-amount>span{position:absolute;top:50%;left:9px;transform:translateY(-50%);color:var(--rose-900);font-size:14px}
+#bjq-root .bjq-includes{border:1px solid var(--border);border-radius:9px;padding:9px;background:#fff}
+#bjq-root .bjq-includes summary{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:700;cursor:pointer}
+#bjq-root .bjq-includes summary::after{content:'⌄';color:var(--rose-900)}
+#bjq-root .bjq-includes summary span,#bjq-root .bjq-disabled span{font-size:10px;font-weight:400;color:var(--muted)}
+#bjq-root .bjq-disabled{color:var(--muted);display:flex;justify-content:space-between}
+#bjq-root .bjq-chips{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 5px}
+#bjq-root .bjq-chips label{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:20px;padding:5px 7px;background:var(--cream);font-size:10.5px;font-weight:600;cursor:pointer}
+#bjq-root .bjq-chips label:has(input:checked){background:var(--rose-50);border-color:var(--rose-300)}
+#bjq-root .bjq-chips input{width:13px;height:13px;accent-color:var(--rose-600);margin:0}
+#bjq-root .bjq-judge{width:100%;min-height:37px;border:0;border-radius:10px;background:var(--rose-900);color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+#bjq-root .bjq-judge:disabled{opacity:.45;cursor:not-allowed}
+#bjq-root .bjq-error{color:#a63d2f;font-weight:700;font-size:11px;margin:0}
+#bjq-root .bjq-result{border-top:1px solid var(--border);padding-top:9px;margin-top:2px}
+#bjq-root .bjq-verdict-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--rose-900);font-size:12px}
+#bjq-root .bjq-verdict-head strong{font-weight:800}
+#bjq-root .bjq-verdict-head span{white-space:nowrap;font-weight:700}
+#bjq-root .bjq-track{height:9px;border-radius:12px;margin:12px 5px 5px;background:linear-gradient(to left,#6b9c77 0%,#9ebc7c 32%,#e9c47b 64%,#c2756a 100%);position:relative}
+#bjq-root .bjq-pin{position:absolute;top:50%;width:14px;height:14px;border:3px solid #fff;border-radius:50%;background:var(--rose-900);box-shadow:0 1px 4px #0004;transform:translate(50%,-50%)}
+#bjq-root .bjq-track-legend{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-bottom:7px}
+#bjq-root .bjq-result p{margin:4px 0;font-size:11px;line-height:1.55}
+#bjq-root .bjq-result .bjq-note{color:var(--muted)}
+#bjq-root .bjq-result .bjq-check{color:var(--rose-900);font-weight:700}
+#bjq-root .bjq-disclaimer{display:block;margin-top:9px;color:var(--muted);line-height:1.5;font-size:9.5px}
+#bjq-root button:focus-visible,#bjq-root input:focus-visible,#bjq-root select:focus-visible,#bjq-root summary:focus-visible{outline:2px solid var(--rose-600);outline-offset:2px}
+
 </style>
 <link rel="stylesheet" href="glass.css">
 </head>
@@ -497,6 +538,7 @@
   </nav>
 </div>
 
+<script src="./quote-checker.js"></script>
 <script>
 (function(){
 
@@ -2150,6 +2192,8 @@ function renderVendors(){
     + '</details>';
   });
   html += '<button class="primary" data-act="vendor-add">+ הוספת ספק</button>';
+  // Standalone price comparison; no writes to the user's saved supplier records.
+  html += '<div id="bjq-root">'+(window.BJQuote ? window.BJQuote.render() : '')+'</div>';
   return html;
 }
 
