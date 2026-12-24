@@ -363,6 +363,16 @@
 .bj-vendor-section h3{font-size:14px;font-weight:800;color:var(--rose-900);margin:0 0 7px;line-height:1.4}
 .bj-vendor-section p{margin:0 0 6px;font-size:13px;line-height:1.7;color:var(--ink)}
 .bj-vendor-section p:last-child{margin-bottom:0}
+/* Registration and sign-in clarity only */
+#authScreen .bj-auth-explain{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 12px}
+#authScreen .bj-auth-explain b{color:var(--rose-900)}
+#authScreen .bj-auth-heading{font-size:16px;font-weight:800;color:var(--rose-900);margin:0 0 6px}
+#authScreen .bj-auth-recover{border:0;background:transparent;color:var(--rose-900);font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin:0 0 8px;padding:5px}
+#authScreen .bj-auth-status{background:var(--rose-50);border:1px solid var(--rose-100);border-radius:9px;padding:9px 10px;margin:8px 0;font-size:12px;line-height:1.6}
+#authScreen .bj-auth-status[data-kind="error"]{background:#fff4f1;border-color:#dfb1a7}
+#authScreen .bj-auth-status[data-kind="success"]{background:#eff8ef;border-color:#b9d8b9}
+#authScreen button:disabled{opacity:.6;cursor:wait}
+.bj-auth-final{font-size:12px!important;color:var(--rose-900)!important;background:var(--rose-50);padding:8px 10px;border-radius:9px;margin:8px 0!important}
 </style>
 <link rel="stylesheet" href="glass.css">
 </head>
@@ -384,16 +394,16 @@
     <p class="small">הזדהות באמצעות Google Firebase לצורך הפעלת החשבון. בהרשמה חדשה נדרש אישור <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>.</p>
     <!-- Login Card -->
     <div id="loginCard" class="card plain" style="text-align:right;margin-bottom:12px">
-      <p style="font-size:12px;font-weight:700;margin:0 0 6px">התחברות למערכת</p>
+      <p style="font-size:12px;font-weight:700;margin:0 0 6px">התחברות לחשבון קיים</p><p class="bj-auth-explain">כבר יצרתם חשבון? השתמשו באימייל ובסיסמה של ההרשמה.</p>
       <input type="email" id="authEmail" placeholder="אימייל" style="margin-bottom:6px;direction:ltr;text-align:right">
       <input type="password" id="authPassword" placeholder="סיסמה" style="margin-bottom:8px;direction:ltr;text-align:right">
       
       <div class="row" style="margin-bottom:8px">
         <button class="primary" id="btnEmailLogin" style="flex:1">כניסה למערכת</button>
-        <button class="secondary" id="switchToSignup" style="flex:1">הרשמה חדשה</button>
+        <button class="secondary" id="switchToSignup" style="flex:1">אין לי חשבון — הרשמה</button>
       </div>
 
-      <button class="secondary" id="btnGoogleAuth">
+      <button type="button" class="bj-auth-recover" id="btnForgotPassword">שכחתם סיסמה? קבלו קישור לאיפוס במייל</button><p id="loginAuthStatus" class="bj-auth-status" aria-live="polite" role="status" hidden></p><button class="secondary" id="btnGoogleAuth">
         <svg width="14" height="14" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
         התחברות מהירה עם Google
       </button>
@@ -401,14 +411,14 @@
 
     <!-- Signup Card (Initially hidden) -->
     <div id="signupCard" class="card plain" style="text-align:right;margin-bottom:12px;display:none">
-      <p style="font-size:12px;font-weight:700;margin:0 0 6px">הרשמה חדשה למערכת</p>
+      <h2 class="bj-auth-heading">יצירת חשבון חדש</h2><p class="bj-auth-explain">1. הזינו אימייל ובחרו סיסמה. 2. לחצו על ״יצירת חשבון״. 3. השלימו פרטי זוג ואשרו תנאים. <b>אין צורך לחכות לאישור במייל.</b></p>
       <input type="email" id="signupEmail" placeholder="אימייל" style="margin-bottom:6px;direction:ltr;text-align:right">
-      <input type="password" id="signupPassword" placeholder="סיסמה (לפחות 6 תווים)" style="margin-bottom:8px;direction:ltr;text-align:right">
+      <input type="password" id="signupPassword" autocomplete="new-password" placeholder="בחרו סיסמה (לפחות 6 תווים)" style="margin-bottom:6px;direction:ltr;text-align:right"><input type="password" id="signupPasswordConfirm" autocomplete="new-password" placeholder="הקלידו שוב את הסיסמה" style="margin-bottom:8px;direction:ltr;text-align:right">
       
       <div class="row" style="margin-bottom:8px">
-        <button class="primary" id="btnEmailSignup" style="flex:1">אישור הרשמה</button>
-        <button class="secondary" id="switchToLogin" style="flex:1">חזרה להתחברות</button>
-      </div>
+        <button class="primary" id="btnEmailSignup" style="flex:1">יצירת חשבון</button>
+        <button class="secondary" id="switchToLogin" style="flex:1">כבר נרשמתי — התחברות</button>
+      </div><p id="signupAuthStatus" class="bj-auth-status" aria-live="polite" role="status" hidden></p>
     </div>
 
     <a href="https://www.tiktok.com/@bride_journal" target="_blank" rel="noopener noreferrer" class="tiktok-link">
@@ -438,7 +448,7 @@
     <div class="welcome-heading">
       <span class="welcome-eyebrow">BRIDE JOURNAL · מתחילים יחד</span>
       <h1>מזל טוב!</h1>
-      <p>מתכננים חתונה? נעשה סדר יחד, צעד אחר צעד.</p>
+      <p>מתכננים חתונה? נעשה סדר יחד, צעד אחר צעד.</p><p class="bj-auth-final">החשבון כבר נוצר. זה השלב האחרון: מלאו פרטים, אשרו את התנאים ותוכלו להיכנס ליומן. אין צורך להירשם שוב.</p>
     </div>
 
     <div class="welcome-intro">
@@ -2542,34 +2552,57 @@ document.getElementById("btnGoogleAuth").addEventListener("click", function(){
   }
 });
 
-document.getElementById("btnEmailLogin").addEventListener("click", function(){
-  var email = document.getElementById("authEmail").value.trim();
-  var password = document.getElementById("authPassword").value;
-  if(!email || !password){ alert("נא למלא אימייל וסיסמה"); return; }
-  firebase.auth().signInWithEmailAndPassword(email, password).catch(function(err){
-    alert("שגיאה בכניסה: " + err.message);
-  });
-});
 
-document.getElementById("switchToSignup").addEventListener("click", function(){
-  document.getElementById("loginCard").style.display = "none";
-  document.getElementById("signupCard").style.display = "block";
+var bjAuthBusy=false;
+function bjAuthStatus(id,msg,type){var el=document.getElementById(id);el.textContent=msg;el.dataset.kind=type||"info";el.hidden=!msg;}
+function bjAuthError(err){
+ var code=err&&err.code;
+ if(code==="auth/email-already-in-use")return "כתובת האימייל כבר רשומה. עברו להתחברות או בקשו איפוס סיסמה.";
+ if(code==="auth/invalid-email")return "כתובת האימייל אינה תקינה.";
+ if(code==="auth/weak-password")return "בחרו סיסמה חזקה יותר, באורך 6 תווים לפחות.";
+ if(code==="auth/too-many-requests")return "בוצעו יותר מדי ניסיונות. נסו שוב מאוחר יותר.";
+ if(code==="auth/network-request-failed")return "בדקו את החיבור לאינטרנט ונסו שוב.";
+ if(code==="auth/wrong-password"||code==="auth/user-not-found"||code==="auth/invalid-credential"||code==="auth/invalid-login-credentials")return "האימייל או הסיסמה אינם מתאימים. אם עוד לא נרשמתם, לחצו על הרשמה; אם כבר יש חשבון, אפשר לאפס סיסמה.";
+ return "הפעולה לא הושלמה. בדקו את הפרטים ונסו שוב.";
+}
+function bjAuthBusySet(b){bjAuthBusy=b;["btnEmailLogin","btnEmailSignup","btnForgotPassword"].forEach(function(id){document.getElementById(id).disabled=b;});}
+function bjSwitchAuth(target,from){
+ document.getElementById("loginCard").style.display=target==="login"?"block":"none";
+ document.getElementById("signupCard").style.display=target==="signup"?"block":"none";
+ var email=document.getElementById(from).value.trim();if(email)document.getElementById(target==="login"?"authEmail":"signupEmail").value=email;
+ bjAuthStatus("loginAuthStatus","");bjAuthStatus("signupAuthStatus","");
+}
+document.getElementById("switchToSignup").addEventListener("click",function(){bjSwitchAuth("signup","authEmail");});
+document.getElementById("switchToLogin").addEventListener("click",function(){bjSwitchAuth("login","signupEmail");});
+document.getElementById("btnEmailLogin").addEventListener("click",async function(){
+ if(bjAuthBusy)return;
+ var email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;
+ if(!email||!password){bjAuthStatus("loginAuthStatus","הזינו אימייל וסיסמה. זו הפעם הראשונה? לחצו על הרשמה חדשה.","error");return;}
+ bjAuthStatus("loginAuthStatus","");bjAuthBusySet(true);
+ try{await firebase.auth().signInWithEmailAndPassword(email,password);}
+ catch(err){bjAuthStatus("loginAuthStatus",bjAuthError(err),"error");}
+ finally{bjAuthBusySet(false);}
 });
-
-document.getElementById("switchToLogin").addEventListener("click", function(){
-  document.getElementById("signupCard").style.display = "none";
-  document.getElementById("loginCard").style.display = "block";
+document.getElementById("btnEmailSignup").addEventListener("click",async function(){
+ if(bjAuthBusy)return;
+ var email=document.getElementById("signupEmail").value.trim(),password=document.getElementById("signupPassword").value,confirm=document.getElementById("signupPasswordConfirm").value;
+ if(!email||password.length<6){bjAuthStatus("signupAuthStatus","הזינו אימייל וסיסמה באורך של לפחות 6 תווים.","error");return;}
+ if(password!==confirm){bjAuthStatus("signupAuthStatus","שתי הסיסמאות אינן זהות. בדקו ונסו שוב.","error");return;}
+ bjAuthStatus("signupAuthStatus","");bjAuthBusySet(true);
+ try{await firebase.auth().createUserWithEmailAndPassword(email,password);bjAuthStatus("signupAuthStatus","החשבון נוצר! השלימו את פרטי הזוג במסך הבא.","success");}
+ catch(err){bjAuthStatus("signupAuthStatus",bjAuthError(err),"error");}
+ finally{bjAuthBusySet(false);}
 });
-
-document.getElementById("btnEmailSignup").addEventListener("click", function(){
-  var email = document.getElementById("signupEmail").value.trim();
-  var password = document.getElementById("signupPassword").value;
-  if(!email || password.length < 6){ alert("נא להזין אימייל וסיסמה באורך של לפחות 6 תווים"); return; }
-  firebase.auth().createUserWithEmailAndPassword(email, password).catch(function(err){
-    alert("שגיאה בהרשמה: " + err.message);
-  });
+document.getElementById("btnForgotPassword").addEventListener("click",async function(){
+ if(bjAuthBusy)return;
+ var email=document.getElementById("authEmail").value.trim();
+ if(!email){bjAuthStatus("loginAuthStatus","הזינו את האימייל שלכם מעל הכפתור, ואז לחצו שוב לאיפוס סיסמה.","error");return;}
+ bjAuthStatus("loginAuthStatus","");bjAuthBusySet(true);
+ try{await firebase.auth().sendPasswordResetEmail(email);bjAuthStatus("loginAuthStatus","אם יש חשבון עם האימייל הזה, יישלח אליו קישור לאיפוס סיסמה. בדקו גם ספאם.","success");}
+ catch(err){if(err.code==="auth/user-not-found")bjAuthStatus("loginAuthStatus","אם יש חשבון עם האימייל הזה, יישלח אליו קישור. אחרת, צריך להירשם מחדש.","success");else bjAuthStatus("loginAuthStatus",bjAuthError(err),"error");}
+ finally{bjAuthBusySet(false);}
 });
-
+["authEmail","authPassword","signupEmail","signupPassword","signupPasswordConfirm"].forEach(function(id){document.getElementById(id).addEventListener("keydown",function(e){if(e.key!=="Enter"||e.isComposing)return;e.preventDefault();document.getElementById(id.startsWith("signup")?"btnEmailSignup":"btnEmailLogin").click();});});
 var mainEl = document.getElementById("main");
 mainEl.addEventListener("submit", function(e){
   if(e.target.id!=="customDrinkForm") return;
