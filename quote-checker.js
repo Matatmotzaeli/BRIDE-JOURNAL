@@ -63,7 +63,7 @@ function render(){
    ?'<div class="bjq-step bjq-variant-step"><div class="bjq-step-head"><span class="bjq-num">02</span><label for="bjq-variant">איזה סוג בדיוק?</label></div><select id="bjq-variant">'+item.variants.map(x=>'<option value="'+x.id+'" '+(x.id===state.variantId?'selected':'')+'>'+esc(x.label)+'</option>').join('')+'</select></div>'
    :'';
  const inc=item
-   ?'<details class="bjq-includes"><summary><span class="bjq-num">0'+(variants?'3':'2')+'</span><span class="bjq-includes-label">מה כלול בהצעה?</span><span class="bjq-expand-hint">סמנו מה יש <span aria-hidden="true">⌄</span></span></summary><div class="bjq-chips">'+item.includes.map(x=>'<label><input type="checkbox" data-bjq-include="'+esc(x)+'" '+(state.includes.includes(x)?'checked':'')+'><span>'+esc(x)+'</span></label>').join('')+'</div><input type="text" id="bjq-extra" placeholder="פירוט נוסף שלא מופיע ברשימה" value="'+esc(state.extra)+'"></details>'
+   ?'<details class="bjq-includes"><summary><span class="bjq-num">0'+(variants?'3':'2')+'</span><span class="bjq-includes-label">מה כלול בהצעה?</span><span class="bjq-expand-hint">סמנו מה יש <span aria-hidden="true">⌄</span></span></summary><div class="bjq-chips">'+item.includes.map(x=>'<label><input type="checkbox" data-bjq-include="'+esc(x)+'" '+(state.includes.includes(x)?'checked':'')+'><span>'+esc(x)+'</span></label>').join('')+'</div><p class="bjq-addons-info">סמנו מה שכלול במחיר הכולל שקיבלתם. תוספות מתומחרות מתווספות לטווח ההשוואה, כך שפסק הדין משווה את הסכום הכולל.</p><input type="text" id="bjq-extra" placeholder="פירוט נוסף שלא מופיע ברשימה" value="'+esc(state.extra)+'"></details>'
    :'<div class="bjq-step bjq-includes bjq-disabled"><div class="bjq-step-head"><span class="bjq-num">02</span><span>מה כלול בהצעה?</span><small>לאחר בחירת ספק</small></div></div>';
  const verdict=state.verdict&&item&&v&&effective
   ?'<section class="bjq-result" id="bjq-result" role="status" aria-live="polite"><p class="bjq-result-kicker">פסק הדין</p><div class="bjq-verdict-head"><strong>'+esc(state.verdict.label)+'</strong><span>'+fmt(Number(state.price))+' ₪</span></div><div class="bjq-track" role="img" aria-label="מיקום ההצעה בטווח המחירים"><div class="bjq-pin" style="right:'+Math.round(state.verdict.pos*100)+'%"></div></div><div class="bjq-track-legend"><span>זול</span><span>בתוך הטווח</span><span>יקר</span></div><p class="bjq-price-range">טווח להשוואה: <b>'+esc(unitRange(effective))+'</b> <small>· '+esc(item.unit)+(effective.approx?' · מחיר מקורב':'')+'</small></p>'
@@ -78,7 +78,7 @@ document.addEventListener("change",e=>{
  if(!e.target.closest("#bjq-root"))return;
  if(e.target.id==="bjq-supplier"){state.itemId=e.target.value;state.variantId=byId(state.itemId)?.variants[0]?.id||"";state.includes=[];state.extra="";state.price="";state.guests="";state.thursday=false;state.verdict=null;refresh();}
  if(e.target.id==="bjq-variant"){state.variantId=e.target.value;state.verdict=null;refresh();}
- if(e.target.id==="bjq-thursday"){state.thursday=e.target.checked;state.verdict=null;}
+ if(e.target.id==="bjq-thursday"){state.thursday=e.target.checked;state.verdict=null;let result=document.getElementById("bjq-result");if(result)result.remove();}
  if(e.target.hasAttribute("data-bjq-include")){let x=e.target.getAttribute("data-bjq-include");state.includes=e.target.checked?[...state.includes,x]:state.includes.filter(y=>y!==x);state.verdict=null;let result=document.getElementById("bjq-result");if(result)result.remove();}
 });
 document.addEventListener("input",e=>{
