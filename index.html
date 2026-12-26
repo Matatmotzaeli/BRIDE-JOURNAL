@@ -2633,6 +2633,21 @@ async function hasJournalOrAgreement(user){
   return false;
 }
 
+// Only known tool links may select a tab, and only after normal authentication.
+function openJournalStart(){
+  const url=new URL(location.href);
+  const tool=url.searchParams.get('tool');
+  if(!state.meta.seenWelcome || !['meal','vendors','alcohol'].includes(tool)){
+    switchTab("home");
+    return;
+  }
+  switchTab(tool);
+  url.searchParams.delete('tool');
+  try {history.replaceState(history.state,'',url.href);} catch(e){}
+  if(tool==='vendors')requestAnimationFrame(()=>{
+    document.getElementById('bjq-root')?.scrollIntoView({block:'center'});
+  });
+}
 async function enterJournal(user){
   await loadAll();
   if(firebase.auth().currentUser?.uid!==user.uid) return;
@@ -2641,7 +2656,7 @@ async function enterJournal(user){
   if(state.meta.seenWelcome) journalMetrics.event("journal_open");
   byId("welcomeScreen").style.display=state.meta.seenWelcome?"none":"flex";
   byId("bottomNav").style.display=state.meta.seenWelcome?"flex":"none";
-  switchTab("home");
+  openJournalStart();
 }
 firebase.auth().onAuthStateChanged(async function(user){
   if(activeSessionUid && activeSessionUid!==user?.uid){location.reload();return;}
@@ -3447,7 +3462,7 @@ document.addEventListener("click", async function(e){
     }finally{button.disabled=false;}
     document.getElementById("welcomeScreen").style.display = "none";
     document.getElementById("bottomNav").style.display = "flex";
-    switchTab("home");
+    // enterJournal already rendered the requested screen.
   }
 });
 
