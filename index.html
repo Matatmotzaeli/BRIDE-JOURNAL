@@ -437,6 +437,7 @@
     <p style="font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 16px">המקום האישי שלכם לניהול ותכנון החתונה בראש שקט. התחברו כדי לשמור את המידע באופן מאובטח.</p>
     
     <p class="small">הזדהות באמצעות Google Firebase לצורך הפעלת החשבון. בהרשמה חדשה נדרש אישור <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>.</p>
+    <label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכימה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
     <!-- Login Card -->
     <div id="loginCard" class="card plain" style="text-align:right;margin-bottom:12px">
       <p style="font-size:12px;font-weight:700;margin:0 0 6px">התחברות לחשבון קיים</p><p class="bj-auth-explain">כבר יצרתם חשבון? השתמשו באימייל ובסיסמה של ההרשמה.</p>
@@ -474,7 +475,8 @@
 
 
 <!-- Guide Modal -->
-<dialog id="guideModal" aria-labelledby="guideTitle"><form method="dialog"><header class="between"><h2 id="guideTitle">המדריך ליומן</h2><button aria-label="סגירת המדריך">✕</button></header><details data-guide="home"><summary>בית</summary><p>לחצו על שמות הזוג כדי לערוך אותם. שינוי תאריך החתונה כאן מעדכן את הספירה לאחור ואת התאריכים במסך המשימות. הפלוס במרכז הסרגל מחזיר לכאן מכל מסך.</p></details>
+<dialog id="guideModal" aria-labelledby="guideTitle"><form method="dialog"><header class="between"><h2 id="guideTitle">המדריך ליומן</h2><button aria-label="סגירת המדריך">✕</button></header><label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכימה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
+    <details data-guide="home"><summary>בית</summary><p>לחצו על שמות הזוג כדי לערוך אותם. שינוי תאריך החתונה כאן מעדכן את הספירה לאחור ואת התאריכים במסך המשימות. הפלוס במרכז הסרגל מחזיר לכאן מכל מסך.</p></details>
 <details data-guide="tasks"><summary>משימות</summary><p>המשימות מסודרות לפי חודשים. סמנו משימה שהושלמה כדי לעדכן את הפס הירוק, או הפעילו „רק משימות שנותרו”. לחצו על שם משימה כדי לערוך, למחוק או להוסיף משימה לאותו חודש.</p></details>
 <details data-guide="budget"><summary>ניהול תקציב</summary><p>הזינו הכנסות צפויות ופתחו שורת הוצאה כדי לעדכן שם, עלות או מקדמה. סכומי הקטגוריות והיתרה מתעדכנים עם ההקלדה.</p></details>
 <details data-guide="venue"><summary>אולם</summary><p>בדקו תאריכים, חפשו במאגר האולמות והוסיפו אולמות למעקב. שאלון הביקור עוזר לרכז את המידע לכל אולם.</p></details>
@@ -515,6 +517,7 @@
     </div>
 
     <p><label><input type="checkbox" id="acceptPolicy"> קראתי ואני מאשר/ת את <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>. אני מסכים/ה שיישמר אצל מתת מוצאלי עותק משמות בני הזוג, מספר הטלפון וכתובת הדוא״ל שאמסור בטופס (אם אמסור), בצירוף מזהה החשבון ומועד ההרשמה, לתיעוד פנימי בלבד. פרטי ההרשמה לא יימסרו לספקי חתונה לשיווק מטעמם.</label></p><p role="status" id="policyStatus"></p><p><label><input type="checkbox" id="communityUpdates"> אני רוצה לקבל עדכונים קהילתיים והמלצות לתכנון החתונה שלי <span aria-hidden="true">♡</span></label><br><small>רשות. העדכונים בדוא״ל ממתת מוצאלי, ויכולים לכלול הזמנות לקהילות והצעות לשירותים שלה. אפשר להסיר את עצמכם בכל עת.</small></p><p class="welcome-privacy">שמות ופרטי קשר נשמרים גם אצל מתת מוצאלי לתיעוד פנימי של ההרשמה. * שדה חובה</p>
+    <label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכימה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
     <button class="primary welcome-cta" data-act="welcome-start">להתחיל בתכנון</button>
   </div>
 </div>
@@ -558,6 +561,87 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
+/* Journal analytics: keep the tag away from journal forms and links. */
+const journalMetrics = (function(){
+  const id=firebaseConfig.measurementId, key="bj.analytics.optin.v1";
+  const controls=document.querySelectorAll(".bj-analytics");
+  const live=location.hostname==="matatmotzaeli.github.io" && /^\/BRIDE-JOURNAL\/(index\.html)?$/.test(location.pathname);
+  let frame=null, send=null, calculated=false;
+  function event(name,params={}){
+    try { if(send) send("event",name,params); } catch(e){}
+  }
+  function enable(on){
+    controls.forEach(box=>{box.checked=on;box.parentElement.hidden=!live;});
+    if(!on){
+      send=null;
+      if(frame) {
+        try {frame.contentWindow["ga-disable-"+id]=true;} catch(e){}
+        frame.remove();
+        frame=null;
+        try {
+          for(const name of ["bj_ga","bj_ga_"+id.slice(2)]) document.cookie=name+"=; Max-Age=0; Path=/BRIDE-JOURNAL/; Secure";
+        } catch(e){}
+      }
+      return;
+    }
+    if(!live || frame) return;
+    try {
+      const url=location.origin+"/BRIDE-JOURNAL/";
+      const campaign=new URLSearchParams(location.search);
+      const source=(campaign.get("utm_source")||"").toLowerCase();
+      let ref="";
+      try {
+        const host=new URL(document.referrer).hostname;
+        if(/(^|\.)(instagram\.com|facebook\.com|tiktok\.com|whatsapp\.com|google\.com|google\.co\.il|bridehood-hub\.web\.app)$/.test(host)) ref="https://"+host+"/";
+      } catch(e){}
+      const options={send_page_view:false,page_location:url,page_referrer:ref,page_title:"BRIDE JOURNAL",
+        allow_google_signals:false,allow_ad_personalization_signals:false,cookie_prefix:"bj",cookie_path:"/BRIDE-JOURNAL/",cookie_domain:"none"};
+      if(["instagram","facebook","tiktok","whatsapp","bridehood"].includes(source)){
+        options.campaign_source=source;
+        options.campaign_medium=source==="bridehood"?"referral":"social";
+        const label=campaign.get("utm_campaign")||"";
+        if(/^(reel|story|video|post)_\d{1,8}$/.test(label)) options.campaign_name=label;
+      }
+      frame=document.createElement("iframe");
+      frame.hidden=true;
+      frame.referrerPolicy="no-referrer";
+      const queue=[];
+      send=function(){queue.push(arguments)};
+      send("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});
+      send("js",new Date());
+      send("config",id,options);
+      event("page_view");
+      const target=frame;
+      frame.src="./journal-metrics.html";
+      frame.onload=()=>{
+      if(frame!==target) return;
+      if(!target.contentDocument || target.contentDocument.location.pathname!==new URL(target.src).pathname) return;
+      const w=target.contentWindow;
+      w.dataLayer=queue;
+      const tag=w.document.createElement("script");
+      tag.async=true;
+      tag.referrerPolicy="no-referrer";
+      tag.src="https://www.googletagmanager.com/gtag/js?id="+id;
+      w.document.head.appendChild(tag);
+      };
+      document.body.appendChild(frame);
+    } catch(e){send=null;}
+  }
+  controls.forEach(box=>box.addEventListener("change",()=>{
+    try { localStorage.setItem(key,box.checked?"1":"0"); } catch(e){}
+    enable(box.checked);
+  }));
+  window.addEventListener("storage",e=>{if(e.key===key || e.key===null) enable(e.newValue==="1");});
+  let allowed=false;
+  try {allowed=localStorage.getItem(key)==="1";} catch(e){}
+  enable(allowed);
+  document.addEventListener("click",e=>{
+    if(e.target.id==="bjq-judge" && document.getElementById("bjq-result") && document.getElementById("bjq-error")?.hidden) event("quote_checked");
+    if(e.target.closest(".bj-community-invite")) event("community_click");
+  });
+  return {event, meal(){if(send && !calculated){event("meal_calculated");calculated=true;}}};
+})();
+
 var db = firebase.firestore();
 // Existing disk caches may contain pending offline writes. Reopen them for sync.
 var storageReady=(async function(){
@@ -2532,7 +2616,9 @@ function renderTab(){
   document.getElementById("tabContent").innerHTML = RENDERERS[currentTab]();
   document.querySelectorAll("#bottomNav button").forEach(function(b){ b.classList.toggle("active", b.dataset.tab===currentTab); });
 }
-function switchTab(tab){ currentTab = tab; importMsg=""; activeVendorGuideId=null; renderTab(); window.scrollTo(0,0); }
+function switchTab(tab){
+  if(tab!==currentTab && Object.hasOwnProperty.call(RENDERERS,tab)) journalMetrics.event("section_view",{section_name:tab});
+  currentTab = tab; importMsg=""; activeVendorGuideId=null; renderTab(); window.scrollTo(0,0); }
 
 var byId=id=>document.getElementById(id);
 var activeSessionUid=null;
@@ -2552,6 +2638,7 @@ async function enterJournal(user){
   if(firebase.auth().currentUser?.uid!==user.uid) return;
   byId("authScreen").style.display="none";
   byId("shell").style.display="flex";
+  if(state.meta.seenWelcome) journalMetrics.event("journal_open");
   byId("welcomeScreen").style.display=state.meta.seenWelcome?"none":"flex";
   byId("bottomNav").style.display=state.meta.seenWelcome?"flex":"none";
   switchTab("home");
@@ -3255,6 +3342,7 @@ mainEl.addEventListener("input", function(e){
     var bPrice = Number(vc.basePrice)||0;
     var g = Number(vc.guests)||0;
     var s = Number(vc.sound)||0;
+    if(g>0 && bPrice>0) journalMetrics.meal();
     var d = Number(vc.design)||0;
     var exPerPerson = Number(vc.extrasPerPerson)||0;
     var tipsPerPerson = Number(vc.tipsPerPerson)||0;
@@ -3336,7 +3424,7 @@ document.addEventListener("click", async function(e){
     try{
       var lead=db.collection("leads").doc();
       var wantsUpdates=byId("communityUpdates").checked;
-      await db.runTransaction(async tx=>{
+      const didRegister=await db.runTransaction(async tx=>{
         var meta=await tx.get(account.doc("meta"));
         var receipt=await tx.get(agreementRef(owner));
         if(meta.exists && meta.data().value?.seenWelcome)return;
@@ -3349,7 +3437,9 @@ document.addEventListener("click", async function(e){
         tx.set(account.doc("profile"),{value:profile,updatedAt:timestamp});
         tx.set(account.doc("coupleInfo"),{value:info,updatedAt:timestamp});
         tx.set(account.doc("meta"),{value:{onbDone:[false,false,false,false],...meta.data()?.value,seenWelcome:true},updatedAt:timestamp});
+        return true;
       });
+      if(didRegister) journalMetrics.event("sign_up");
       await enterJournal(owner);
     }catch(error){
       alert("ההרשמה לא הושלמה או שלא התקבל אישור מהשרת. אפשר לנסות שוב בלי ליצור עותק נוסף.");
