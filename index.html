@@ -456,6 +456,16 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 #welcomeScreen .consent small{display:block;font-size:13px}
 #welcomeScreen .welcome-privacy{font-size:13px}
 #welcomeScreen .welcome-cta{width:100%;min-height:48px;margin:12px 0 4px;font-size:17px}
+#pairEditor{width:min(92vw,390px);max-height:90dvh;overflow:auto;padding:22px;border:0;border-radius:24px;background:#fffcf8;color:#392b27;font:inherit;margin:auto;box-sizing:border-box}
+#pairEditor::backdrop{background:#29151066;backdrop-filter:blur(5px)}
+#pairEditor h2{margin:0;font-size:22px}
+#pairEditor p,#pairEditor small{font-size:14px;line-height:1.45;margin:6px 0 12px;display:block}
+#pairEditor label{display:block;margin:12px 0;font-weight:600}
+#pairEditor input,#pairEditor select{box-sizing:border-box;width:100%;display:block;background:white;border:1px solid #d9c8be;border-radius:12px;padding:10px;margin-top:4px;font:inherit;font-size:16px;color:inherit}
+#pairEditor form>div{display:flex;gap:10px}
+#pairEditor button{flex:1;border:0;border-radius:14px;background:#f3e9e2;color:inherit;min-height:44px;font:inherit}
+#pairEditor button.primary{background:#624439;color:white}
+.name-display::after{content:'✎';display:inline-block;margin-inline-start:6px;font-size:15px}
 </style></head>
 <body>
 
@@ -520,7 +530,7 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 <details data-guide="vendors"><summary>מעקב ספקים</summary><p>לחצו על שם הספק כדי לערוך פרטי קשר, מחיר ומקדמה, לצרף חוזה או למחוק את הרשומה.</p></details>
 <details data-guide="alcohol"><summary>מחשבון אלכוהול</summary><p>הסיכום בראש העמוד מציג בקבוקים לרכישה ועלות כוללת. פתחו משקה והזינו מספר שותים לבקבוק ומחיר. בסעיף „הוספת סוג אלכוהול” אפשר לתת שם למשקה נוסף. סימון „האולם מספק” מוציא אותו מסכום הרכישה.</p></details>
 <details data-guide="guests"><summary>אורחים</summary><p>הוסיפו מוזמנים או ייבאו רשימה מאקסל. עדכנו את אישורי ההגעה ברשימה.</p></details>
-<details data-guide="equipment"><summary>רשימת ציוד</summary><p>סמנו כל פריט שנארז ברשימות הכלה והחתן. אפשר לערוך פריט או להוסיף ציוד משלכם.</p></details>
+<details data-guide="equipment"><summary>רשימת ציוד</summary><p>סמנו כל פריט שנארז ברשימות האישיות. אפשר לערוך פריט או להוסיף ציוד משלכם.</p></details>
 <details data-guide="vendorGuides"><summary>מדריכי ספקים</summary><p>בחרו סוג ספק כדי לפתוח את רשימת הדגשים ואת הקישור לסרטון שלו.</p></details>
 <details data-guide="sideEvents"><summary>אירועים נלווים</summary><p>בחרו הפרשת חלה, מקווה או מסיבת רווקות כדי לראות את ההכנות והטיפים לאירוע.</p></details>
 <details data-guide="inspiration"><summary>השראה</summary><p>שמרו תמונות וקישורים וסננו את אוסף ההשראה לפי קטגוריה.</p></details><p><a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a></p><button class="primary">הבנתי, תודה!</button></form></dialog>
@@ -1766,14 +1776,14 @@ function seedBudget(){
   var budgetSource = editorial && editorial.budget && typeof editorial.budget==='object' ? editorial.budget : BUDGET_SEED;
   Object.keys(BUDGET_SEED).forEach(function(k){
     var items=budgetSource[k] && Array.isArray(budgetSource[k].items) && budgetSource[k].items.length===BUDGET_SEED[k].items.length && budgetSource[k].items.every(function(it){return it && typeof it.n==='string' && typeof it.tip==='string';}) ? budgetSource[k].items : BUDGET_SEED[k].items;
-    out[k] = items.map(function(it){ return {id:uid(), name:it.n, tip:it.tip, cost:"", deposit:""}; });
+    out[k] = items.map(function(it){ return {id:uid(), name:it.n, tip:it.tip, cost:"", deposit:""}; }); out[k]=pairRows(out[k],"name");
   });
   return out;
 }
 function seedEquip(){
   return {
-    bride: EQUIP_SEED.bride.map(function(t){ return {id:uid(), text:t, done:false}; }),
-    groom: EQUIP_SEED.groom.map(function(t){ return {id:uid(), text:t, done:false}; })
+    bride: (state.profile.pairLayout==="grooms"?EQUIP_SEED.groom:EQUIP_SEED.bride).map(function(t){ return {id:uid(), text:t, done:false}; }),
+    groom: (state.profile.pairLayout==="brides"?EQUIP_SEED.bride:EQUIP_SEED.groom).map(function(t){ return {id:uid(), text:t, done:false}; })
   };
 }
 
@@ -1843,7 +1853,7 @@ async function loadAll(){
   state.meta = await getOrDefault("meta", {seenWelcome:false, onbDone:[false,false,false,false]});
   
   var tData = await getOrDefault("tasks", null);
-  state.tasks = (tData && tData.length > 0) ? tData : seedTasks();
+  state.tasks = (tData && tData.length > 0) ? tData : pairRows(seedTasks(),"t");
   // Preview only: explicit task for the venue selection phase.
   if (!state.meta.venuePhaseTaskInitialized) {
     if (!state.tasks.some(function(t){ return t.t === "בחירת אולם וסגירת חוזה"; })) {
@@ -1902,7 +1912,12 @@ async function loadAll(){
   state.venueCalc = storedVC;
 }
 
-function saveProfile(){ scheduleSave("profile", function(){ return state.profile; }); }
+function saveProfile(){
+ const user=currentUser;if(!user)return;
+ const weddingDate=state.profile.weddingDate;
+ try{writeBackup('bj_'+user.uid+'_profile',JSON.stringify(state.profile))}catch{}
+ db.collection('users').doc(user.uid).collection('data').doc('profile').set({value:{weddingDate},updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(()=>alert('לא הצלחנו לשמור את התאריך. נסו שוב.'));
+}
 function saveMeta(){ scheduleSave("meta", function(){ return state.meta; }); }
 function saveTasks(){ scheduleSave("tasks", function(){ return state.tasks; }); }
 function saveBudget(){ scheduleSave("budget", function(){ return {cats:state.budgetCats, income:state.income}; }); }
@@ -1985,12 +2000,102 @@ function bjPhaseStatus(){
   return {days:weddingDays,index:index,guestDone:guestDone,venueDone:venueDone,atFinal:atFinal};
 }
 
+function partnerNames(){
+ const p=state.profile||{},c=state.coupleInfo||{};
+ return [p.brideName||c.bride||'',p.groomName||c.groom||''].map(x=>String(x).trim())
+}
+function partner(i){
+ const names=partnerNames(),v=names[i];
+ return v?(names[0]===names[1]?v+' ('+(i+1)+')':v):'צד '+(i+1)
+}
+function sideValue(v){
+ const t=String(v??'').trim();
+ if(/^1 · /.test(t)||t==='כלה'||t==='צד כלה')return 'כלה';
+ if(/^2 · /.test(t)||t==='חתן'||t==='צד חתן')return 'חתן';
+ if(!t||t==='משותף')return t;
+ const j=partnerNames().indexOf(t);
+ return j<0?t:['כלה','חתן'][j]
+}
+function sideOptions(v){
+ const current=sideValue(v);
+ const keys=['','כלה','חתן','משותף'],labels=['צד באירוע',partner(0),partner(1),'משותף'];
+ if(!keys.includes(current)){keys.push(current);labels.push(current)}
+ return keys.map((k,i)=>'<option value="'+esc(k)+'" '+(current===k?'selected':'')+'>'+esc(labels[i])+'</option>').join('')
+}
+function personalRow(row,field){
+ const raw=row[field],task=field==='t';
+ if(row.personalEdit||!raw)return raw;
+ const title=task?{'סגירת שמלת כלה':'סגירת שמלה','סט התארגנות כלה':'סט התארגנות','חליפת חתן':'חליפה','להזמין זר כלה':'להזמין זר','תיאום הדרכת כלה':'תיאום הדרכה לפי הצורך','שליחת אישור הדרכת כלות לרבנות':'שליחת אישור הדרכה לרבנות לפי הצורך','עיצוב שיער כלות ומלוות':'עיצוב שיער וליווי'}:
+ {'שמלת כלה':'שמלה','נעלי כלה':'נעליים','איפור כלה':'איפור','שיער כלה':'עיצוב שיער','חליפת חתן':'חליפה','חולצה לחתן':'חולצה','נעלי חתן':'נעליים','זר כלה':'זר','טלית לחתן':'טלית','הדרכת כלה':'הדרכה לפי הצורך'};
+ if(!Object.hasOwn(title,raw))return raw;
+ if(raw.includes('כלות'))return title[raw];
+ return title[raw]+' · '+partner(row.partnerSlot??(raw.includes('חתן')?1:0))
+}
+function pairRows(rows,field){
+ const mode=state.profile.pairLayout;
+ if(!['brides','grooms'].includes(mode))return rows;
+ return rows.flatMap(row=>{
+  let title=row[field],tag=field==='t'?row.c:'';
+  if(!['הכנות חתן','הכנות כלה'].includes(tag)&&personalRow(row,field)===title||title.includes('כלות'))return [row];
+  const forGroom=(title+tag).includes('חתן');
+  if(forGroom!==(mode==='grooms'))return [];
+  return [0,1].map(slot=>({...row,id:uid(),partnerSlot:slot}))
+ })
+}
+function editNames(){
+ const owner=currentUser;if(!owner||document.getElementById('pairEditor'))return;
+ const dialog=document.createElement('dialog'),p=state.profile,names=partnerNames();
+ dialog.id='pairEditor';dialog.dir='rtl';dialog.setAttribute('aria-labelledby','pairHeading');
+ dialog.innerHTML='<form><h2 id="pairHeading">השמות שלנו</h2><p>כל שם נשאר משויך לאותו צד ביומן. לתיקון שגיאת כתיב ערכו את השם במקומו.</p>'+
+ names.map((name,i)=>'<label>שם '+(i+1)+'<input type="text" maxlength="100" required autocomplete="off" value="'+esc(name)+'"></label>').join('')+
+ '<label>הרכב הזוג · לבחירה<select><option value="">לפי שמות בלבד</option><option value="mixed">כלה וחתן</option><option value="brides">כלה וכלה</option><option value="grooms">חתן וחתן</option></select></label><small>רשימות ופריטים שכבר נשמרו יישארו כפי שהם.</small><p role="status"></p><div><button class="primary">שמירה</button><button type="button">ביטול</button></div></form>';
+ document.body.append(dialog);
+ const form=dialog.querySelector('form'),sel=form.querySelector('select'),status=form.querySelector('[role=status]'),inputs=[...form.querySelectorAll('input')];
+ sel.value=p.pairLayout||'';
+ dialog.onclose=()=>dialog.remove();form.querySelector('[type=button]').onclick=()=>dialog.close();
+ dialog.oncancel=e=>{if(form.inert)e.preventDefault()};
+ form.onsubmit=async e=>{
+  e.preventDefault();if(form.inert||owner.uid!==currentUser?.uid)return;
+  const [b,g]=inputs.map(el=>el.value.trim());
+  if(!b||!g){status.textContent='מלאו את שני השמות';return}
+  const patch={name:b+' ו'+g,brideName:b,groomName:g,pairLayout:sel.value},info={bride:b,groom:g};
+  form.inert=true;status.textContent='שומרים…';
+  try{
+   const docs=db.collection('users').doc(owner.uid).collection('data'),batch=db.batch(),stamp=firebase.firestore.FieldValue.serverTimestamp();
+   batch.set(docs.doc('profile'),{value:patch,updatedAt:stamp},{merge:true});
+   batch.set(docs.doc('coupleInfo'),{value:info,updatedAt:stamp},{merge:true});
+   await batch.commit();
+   if(currentUser?.uid!==owner.uid){dialog.close();return}Object.assign(state.profile,patch);Object.assign(state.coupleInfo,info);
+   for(const key of ['profile','coupleInfo'])try{writeBackup('bj_'+owner.uid+'_'+key,JSON.stringify(state[key]))}catch{}
+   dialog.close();renderTab()
+  }catch{form.inert=false;status.textContent='השמירה לא הושלמה. בדקו את החיבור ונסו שוב.'}
+ };
+ dialog.showModal()
+}
+function namesWorkbook(){
+ const data={"[Content_Types].xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/docProps/app.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.extended-properties+xml\"/><Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/><Override PartName=\"/xl/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\"/><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/><Override PartName=\"/xl/sharedStrings.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml\"/></Types>", "_rels/.rels": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/><Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/><Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties\" Target=\"docProps/app.xml\"/></Relationships>", "xl/_rels/workbook.xml.rels": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet1.xml\"/><Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"theme/theme1.xml\"/><Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/><Relationship Id=\"rId4\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings\" Target=\"sharedStrings.xml\"/></Relationships>", "xl/worksheets/sheet1.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><dimension ref=\"A1:E1\"/><sheetViews><sheetView showGridLines=\"0\" rightToLeft=\"1\" tabSelected=\"1\" zoomScale=\"90\" zoomScaleNormal=\"90\" workbookViewId=\"0\"><pane xSplit=\"1\" ySplit=\"1\" topLeftCell=\"B2\" activePane=\"bottomRight\" state=\"frozen\"/><selection pane=\"topRight\" activeCell=\"B1\" sqref=\"B1\"/><selection pane=\"bottomLeft\" activeCell=\"A2\" sqref=\"A2\"/><selection pane=\"bottomRight\"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"24\" customHeight=\"1\"/><cols><col min=\"1\" max=\"1\" width=\"22.7109375\" style=\"1\" customWidth=\"1\"/><col min=\"2\" max=\"2\" width=\"15.7109375\" style=\"2\" customWidth=\"1\"/><col min=\"3\" max=\"3\" width=\"19.7109375\" style=\"1\" customWidth=\"1\"/><col min=\"4\" max=\"4\" width=\"15.7109375\" style=\"3\" customWidth=\"1\"/><col min=\"5\" max=\"5\" width=\"18.7109375\" style=\"4\" customWidth=\"1\"/></cols><sheetData><row r=\"1\" spans=\"1:5\" ht=\"32.25\" customHeight=\"1\"><c r=\"A1\" s=\"5\" t=\"s\"><v>0</v></c><c r=\"B1\" s=\"5\" t=\"s\"><v>1</v></c><c r=\"C1\" s=\"5\" t=\"s\"><v>2</v></c><c r=\"D1\" s=\"5\" t=\"s\"><v>3</v></c><c r=\"E1\" s=\"5\" t=\"s\"><v>4</v></c></row></sheetData><conditionalFormatting sqref=\"A2:E1501\"><cfRule type=\"expression\" dxfId=\"0\" priority=\"1\"><formula>MOD(ROW(),2)=0</formula></cfRule></conditionalFormatting><dataValidations count=\"2\"><dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" sqref=\"B2:B1501\"><formula1>\"כלה,חתן,משותף\"</formula1></dataValidation><dataValidation type=\"whole\" operator=\"greaterThanOrEqual\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" prompt=\"כמה מגיעים יחד? אם תשאירו ריק יירשמו שניים.\" sqref=\"D2:D1501\"><formula1>1</formula1></dataValidation></dataValidations><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/></worksheet>", "xl/workbook.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><fileVersion appName=\"xl\" lastEdited=\"4\" lowestEdited=\"4\" rupBuild=\"4505\"/><workbookPr defaultThemeVersion=\"124226\"/><bookViews><workbookView xWindow=\"240\" yWindow=\"15\" windowWidth=\"16095\" windowHeight=\"9660\"/></bookViews><sheets><sheet name=\"מוזמנים\" sheetId=\"1\" r:id=\"rId1\"/></sheets><calcPr calcId=\"124519\" fullCalcOnLoad=\"1\"/></workbook>", "xl/sharedStrings.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<sst xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" count=\"5\" uniqueCount=\"5\"><si><t>שם מלא</t></si><si><t>צד חתן/כלה</t></si><si><t>שיוך לקבוצה</t></si><si><t>מס' מוזמנים</t></si><si><t>מספר טלפון</t></si></sst>", "xl/styles.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><numFmts count=\"1\"><numFmt numFmtId=\"164\" formatCode=\"@\"/></numFmts><fonts count=\"3\"><font><sz val=\"11\"/><color theme=\"1\"/><name val=\"Calibri\"/><family val=\"2\"/><scheme val=\"minor\"/></font><font><sz val=\"11\"/><color rgb=\"FF43352E\"/><name val=\"Arial\"/><family val=\"2\"/></font><font><b/><sz val=\"11\"/><color rgb=\"FFFFFFFF\"/><name val=\"Arial\"/><family val=\"2\"/></font></fonts><fills count=\"3\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF50392F\"/><bgColor indexed=\"64\"/></patternFill></fill></fills><borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs><cellXfs count=\"6\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/><xf numFmtId=\"164\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyAlignment=\"1\"><alignment horizontal=\"right\" vertical=\"center\" readingOrder=\"2\"/></xf><xf numFmtId=\"164\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\" readingOrder=\"2\"/></xf><xf numFmtId=\"1\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\" readingOrder=\"2\"/></xf><xf numFmtId=\"164\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\" readingOrder=\"1\"/></xf><xf numFmtId=\"0\" fontId=\"2\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles><dxfs count=\"1\"><dxf><fill><patternFill><bgColor rgb=\"FFF7EFE9\"/></patternFill></fill></dxf></dxfs><tableStyles count=\"0\" defaultTableStyle=\"TableStyleMedium9\" defaultPivotStyle=\"PivotStyleLight16\"/></styleSheet>", "xl/theme/theme1.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Office Theme\"><a:themeElements><a:clrScheme name=\"Office\"><a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\"/></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\"/></a:lt1><a:dk2><a:srgbClr val=\"1F497D\"/></a:dk2><a:lt2><a:srgbClr val=\"EEECE1\"/></a:lt2><a:accent1><a:srgbClr val=\"4F81BD\"/></a:accent1><a:accent2><a:srgbClr val=\"C0504D\"/></a:accent2><a:accent3><a:srgbClr val=\"9BBB59\"/></a:accent3><a:accent4><a:srgbClr val=\"8064A2\"/></a:accent4><a:accent5><a:srgbClr val=\"4BACC6\"/></a:accent5><a:accent6><a:srgbClr val=\"F79646\"/></a:accent6><a:hlink><a:srgbClr val=\"0000FF\"/></a:hlink><a:folHlink><a:srgbClr val=\"800080\"/></a:folHlink></a:clrScheme><a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Cambria\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"ＭＳ Ｐゴシック\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/><a:font script=\"Hans\" typeface=\"宋体\"/><a:font script=\"Hant\" typeface=\"新細明體\"/><a:font script=\"Arab\" typeface=\"Times New Roman\"/><a:font script=\"Hebr\" typeface=\"Times New Roman\"/><a:font script=\"Thai\" typeface=\"Tahoma\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"MoolBoran\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Times New Roman\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/></a:majorFont><a:minorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"ＭＳ Ｐゴシック\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/><a:font script=\"Hans\" typeface=\"宋体\"/><a:font script=\"Hant\" typeface=\"新細明體\"/><a:font script=\"Arab\" typeface=\"Arial\"/><a:font script=\"Hebr\" typeface=\"Arial\"/><a:font script=\"Thai\" typeface=\"Tahoma\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"DaunPenh\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Arial\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/></a:minorFont></a:fontScheme><a:fmtScheme name=\"Office\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"50000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"35000\"><a:schemeClr val=\"phClr\"><a:tint val=\"37000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"15000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"16200000\" scaled=\"1\"/></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:shade val=\"51000\"/><a:satMod val=\"130000\"/></a:schemeClr></a:gs><a:gs pos=\"80000\"><a:schemeClr val=\"phClr\"><a:shade val=\"93000\"/><a:satMod val=\"130000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"94000\"/><a:satMod val=\"135000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"16200000\" scaled=\"0\"/></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"><a:shade val=\"95000\"/><a:satMod val=\"105000\"/></a:schemeClr></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"20000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"38000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"35000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"35000\"/></a:srgbClr></a:outerShdw></a:effectLst><a:scene3d><a:camera prst=\"orthographicFront\"><a:rot lat=\"0\" lon=\"0\" rev=\"0\"/></a:camera><a:lightRig rig=\"threePt\" dir=\"t\"><a:rot lat=\"0\" lon=\"0\" rev=\"1200000\"/></a:lightRig></a:scene3d><a:sp3d><a:bevelT w=\"63500\" h=\"25400\"/></a:sp3d></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"40000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs><a:gs pos=\"40000\"><a:schemeClr val=\"phClr\"><a:tint val=\"45000\"/><a:shade val=\"99000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"20000\"/><a:satMod val=\"255000\"/></a:schemeClr></a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"50000\" t=\"-80000\" r=\"50000\" b=\"180000\"/></a:path></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"80000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"30000\"/><a:satMod val=\"200000\"/></a:schemeClr></a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"50000\" t=\"50000\" r=\"50000\" b=\"50000\"/></a:path></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>", "docProps/core.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:dcmitype=\"http://purl.org/dc/dcmitype/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><dc:creator></dc:creator><cp:lastModifiedBy></cp:lastModifiedBy><dcterms:created xsi:type=\"dcterms:W3CDTF\">2026-12-26T20:43:07Z</dcterms:created><dcterms:modified xsi:type=\"dcterms:W3CDTF\">2026-12-26T20:43:07Z</dcterms:modified></cp:coreProperties>", "docProps/app.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\"><Application>Microsoft Excel</Application><DocSecurity>0</DocSecurity><ScaleCrop>false</ScaleCrop><HeadingPairs><vt:vector size=\"2\" baseType=\"variant\"><vt:variant><vt:lpstr>Worksheets</vt:lpstr></vt:variant><vt:variant><vt:i4>1</vt:i4></vt:variant></vt:vector></HeadingPairs><TitlesOfParts><vt:vector size=\"1\" baseType=\"lpstr\"><vt:lpstr>מוזמנים</vt:lpstr></vt:vector></TitlesOfParts><Company></Company><LinksUpToDate>false</LinksUpToDate><SharedDoc>false</SharedDoc><HyperlinksChanged>false</HyperlinksChanged><AppVersion>12.0000</AppVersion></Properties>"};
+ const enc=new TextEncoder(), bytes=[],directory=[];
+ function put(buf,...values){for(const [val,count] of values)for(let j=0;j<count;j++)buf.push((val>>>(8*j))&255)}
+ const choices=[0,1].map(i=>(i+1)+' · '+Array.from(partner(i).replace(/[",;\x00-\x1f]/g,' ')).slice(0,40).join('')).join(',')+',משותף';
+ for(const [path,source] of Object.entries(data)){
+  const file=enc.encode(path),body=enc.encode(source.replace('צד חתן/כלה','צד באירוע').replace('כלה,חתן,משותף',()=>esc(choices)));
+  let crc=-1;
+  for(const b of body){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+  let offset=bytes.length,fields=[[20,2],[0,2],[0,2],[0,2],[33,2],[~crc,4],[body.length,4],[body.length,4],[file.length,2],[0,2]];
+  put(bytes,[0x04034b50,4],...fields);bytes.push(...file,...body);
+  put(directory,[0x02014b50,4],[20,2],...fields,[0,2],[0,2],[0,2],[0,4],[offset,4]);directory.push(...file)
+ }
+ const count=Object.keys(data).length,start=bytes.length;
+ bytes.push(...directory);put(bytes,[0x06054b50,4],[0,2],[0,2],[count,2],[count,2],[directory.length,4],[start,4],[0,2]);
+ return URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))
+}
+
 function renderHome(){
  var phase=bjPhaseStatus(),wed=state.profile.weddingDate||'',prog=taskProgress();
  var html='<div class="bj-home-v3">';
  html+='<section class="bj-v3-hero" aria-label="החתונה וההתקדמות"><div class="bj-v3-hero-grid"><div class="bj-v3-couple"><span class="bj-v3-eyebrow">'+esc(bjText('home','eyebrow','היום המיוחד שלנו'))+'</span>'
-   +'<button type="button" class="name-display" aria-label="עריכת שמות בני הזוג" '+((state.profile.name||'').trim()?'':'hidden')+'>'+esc(state.profile.name)+'</button>'
-   +'<input class="bj-v3-names" type="text" data-act="profile-name" aria-label="שמות בני הזוג" placeholder="השמות שלכם" '+((state.profile.name||'').trim()?'hidden':'')+' value="'+esc(state.profile.name)+'">'
+   +'<button type="button" class="name-display" aria-label="עריכת שמות בני הזוג">'+esc(state.profile.name||partnerNames().filter(Boolean).join(" ו")||"הוספת שמות")+'</button>'
+
    +'<div class="bj-v3-date"><span>תאריך החתונה</span><input type="date" data-act="wed-date" aria-label="תאריך החתונה" value="'+esc(wed)+'"></div></div>';
  if(phase.days===null)html+='<div class="bj-v3-counter bj-v3-no-date"><strong>—</strong><span>בחרו תאריך</span></div>';
  else if(phase.days>0)html+='<div class="bj-v3-counter"><strong>'+phase.days+'</strong><span>ימים לחתונה</span></div>';
@@ -2033,14 +2138,14 @@ function renderVendorGuides(){
        html+='<div class="bj-vendor-sections">';
        g.sections.forEach(function(section){
          html+='<section class="card plain bj-vendor-section"><h3>'+esc(section[0])+'</h3>';
-         section[1].forEach(function(item){html+='<p>'+esc(item)+'</p>';});
+         section[1].forEach(function(item){html+='<p>'+esc(item==='כניסת החתן לחופה'?'כניסה לחופה · '+partner(1):item==='כניסת הכלה לחופה'?'כניסה לחופה · '+partner(0):item)+'</p>';});
          html+='</section>';
        });
        html+='</div>';
      } else if(g.checklist && g.checklist.length){
        html+='<p class="sectionlabel">רשימות ודגשים: '+esc(g.title)+'</p><div class="card plain">';
        g.checklist.forEach(function(item,idx){
-         html+='<div class="itemwrap" style="display:flex;align-items:flex-start;gap:8px"><span style="font-weight:800;color:var(--rose-600)">'+(idx+1)+'.</span><span style="font-size:12.5px;line-height:1.6;color:var(--ink)">'+esc(item)+'</span></div>';
+         html+='<div class="itemwrap" style="display:flex;align-items:flex-start;gap:8px"><span style="font-weight:800;color:var(--rose-600)">'+(idx+1)+'.</span><span style="font-size:12.5px;line-height:1.6;color:var(--ink)">'+esc(item==='כניסת החתן לחופה'?'כניסה לחופה · '+partner(1):item==='כניסת הכלה לחופה'?'כניסה לחופה · '+partner(0):item)+'</span></div>';
        });
        html+='</div>';
      }
@@ -2380,7 +2485,7 @@ function renderSideEvents(){
       + '<div style="display:flex;flex-direction:column;gap:6px">';
     var steps = [
       {t: "התכנסות ואוכל", tip: "תוודאי שאת מספיקה להצטלם לפני כן עם העיצוב כי אחר כך לא תספיקי!"},
-      {t: "כניסת הכלה מתחת לקשתות", tip: "ממליצה מאוד ללכת הלוך חזור פעמיים-שלוש עם אמא/אחות/סבתא, התמונות מעלפות!"},
+      {t: "כניסה מתחת לקשתות", tip: "ממליצה מאוד ללכת הלוך חזור פעמיים-שלוש עם אמא/אחות/סבתא, התמונות מעלפות!"},
       {t: "ריקודים (לא תמיד)", tip: "ממש ממש ממליצה שכן, ועם החצאית הגדולה זה מרגש ומהמם!"},
       {t: "תחילת ההפרשה - הכנת הבצק", tip: "ממליצה מאוד שאמא/אחות/סבתא יעמדו איתך בחלק מההכנה, זה מרגש מאוד."},
       {t: "זמן תפיחת הבצק", tip: "בזמן הזה בדרך כלל הרבנית מספרת סיפורים / מברכת."},
@@ -2404,7 +2509,7 @@ function renderSideEvents(){
       + '<p class="small muted" style="margin:0 0 10px">מה חובה להביא ומה כדאי לדעת מראש</p>'
       + '<div style="display:flex;flex-direction:column;gap:6px">';
     var mikvehItems = [
-      {t: "אישור הדרכת כלה", sub: "חובה להביא איתך לבלנית!"},
+      {t: "אישור הדרכה", sub: "חובה להביא איתך לבלנית!"},
       {t: "מגבת מכובסת ובלי סיבים", sub: ""},
       {t: "כפכפים", sub: ""},
       {t: "כסף מזומן", sub: "כמה שהבלנית אומרת שעולה הטבילה הראשונה במקווה"},
@@ -2457,11 +2562,11 @@ function renderTasks(){
       visibleTasks.forEach(function(item){
         html += '<div class="taskrow" style="align-items:center">'
           + '<input type="checkbox" data-act="task-toggle" data-id="'+esc(item.id)+'" '+(item.done?'checked':'')+'>'
-          + '<details class="row-editor"><summary>'+esc(item.t)+'</summary>'
-          + '<input type="text" aria-label="עריכת משימה" data-act="task-text-edit" data-id="'+esc(item.id)+'" value="'+esc(item.t)+'">'
+          + '<details class="row-editor"><summary>'+esc(personalRow(item,"t"))+'</summary>'
+          + '<input type="text" aria-label="עריכת משימה" data-act="task-text-edit" data-id="'+esc(item.id)+'" value="'+esc(personalRow(item,"t"))+'">'
           + '<button class="small-btn" data-act="task-del" data-id="'+esc(item.id)+'">מחיקת משימה</button>'
           + '<button class="small-btn" data-act="task-add-to-month" data-months="'+mo+'">הוספת משימה</button></details>'
-          + '</div><div class="task-caption">'+esc(item.c)+(item.n?' · '+esc(item.n):'')+'</div>';
+          + '</div><div class="task-caption">'+esc(['הכנות כלה','הכנות חתן'].includes(item.c)?'הכנות · '+partner(item.partnerSlot??(item.c==='הכנות חתן'?1:0)):item.c)+(item.n?' · '+esc(item.n):'')+'</div>';
 
       });
       html += '<button class="ghost" data-act="task-add-to-month" data-months="'+mo+'" style="margin-top:6px">+ הוספת משימה לחודש זה</button>';
@@ -2494,8 +2599,8 @@ function renderBudget(){
     + '<div class="row" style="margin-bottom:6px">'
       + '<input type="number" data-act="income-field" data-field="guests" placeholder="כמות מוזמנים" value="'+esc(state.income.guests)+'"><span class="muted">×</span><input type="number" data-act="income-field" data-field="gift" placeholder="מתנה ממוצעת" value="'+esc(state.income.gift)+'">'
     + '</div>'
-    + '<input type="number" data-act="income-field" data-field="brideParents" placeholder="תרומת הורי הכלה" value="'+esc(state.income.brideParents)+'" style="margin-bottom:6px">'
-    + '<input type="number" data-act="income-field" data-field="groomParents" placeholder="תרומת הורי החתן" value="'+esc(state.income.groomParents)+'" style="margin-bottom:6px">'
+    + '<input type="number" data-act="income-field" data-field="brideParents" placeholder="תרומה מהמשפחה של '+esc(partner(0))+'" value="'+esc(state.income.brideParents)+'" style="margin-bottom:6px">'
+    + '<input type="number" data-act="income-field" data-field="groomParents" placeholder="תרומה מהמשפחה של '+esc(partner(1))+'" value="'+esc(state.income.groomParents)+'" style="margin-bottom:6px">'
     + '<input type="number" data-act="income-field" data-field="savings" placeholder="חיסכון משותף" value="'+esc(state.income.savings)+'">'
   + '</div>';
 
@@ -2508,7 +2613,7 @@ function renderBudget(){
     var label = BUDGET_SEED[catId] ? BUDGET_SEED[catId].label : catId;
     html += '<p class="sectionlabel">'+esc(label)+' <span class="muted" id="catsub-'+esc(catId)+'" style="float:left">'+ils(budgetCatTotal(catId))+'</span></p><div class="'+(catClass[catId]||"card plain")+'">';
     state.budgetCats[catId].forEach(function(item){
-      html += '<details class="itemwrap row-editor"><summary><span>'+esc(item.name)+'</span> <small>'+ils(Number(item.cost)||0)+'</small></summary><input type="text" aria-label="שם ההוצאה" data-act="budget-field" data-cat="'+catId+'" data-id="'+item.id+'" data-field="name" value="'+esc(item.name)+'"><div class="row">'
+      html += '<details class="itemwrap row-editor"><summary><span>'+esc(personalRow(item,"name"))+'</span> <small>'+ils(Number(item.cost)||0)+'</small></summary><input type="text" aria-label="שם ההוצאה" data-act="budget-field" data-cat="'+catId+'" data-id="'+item.id+'" data-field="name" value="'+esc(personalRow(item,"name"))+'"><div class="row">'
         + '<input type="number" data-act="budget-field" data-cat="'+catId+'" data-id="'+item.id+'" data-field="cost" placeholder="עלות" value="'+esc(item.cost)+'" style="width:62px;padding:4px 6px;font-size:11px">'
         + '<input type="number" data-act="budget-field" data-cat="'+catId+'" data-id="'+item.id+'" data-field="deposit" placeholder="מקדמה" value="'+esc(item.deposit)+'" style="width:56px;padding:4px 6px;font-size:11px">'
         + '<button class="icon-del" data-act="budget-del" data-cat="'+catId+'" data-id="'+item.id+'">×</button>'
@@ -2577,7 +2682,7 @@ function renderGuests(){
   state.guests.forEach(function(g){
     html += '<div class="card plain"><div class="row" style="margin-bottom:6px"><input type="text" data-act="guest-field" data-id="'+g.id+'" data-field="name" placeholder="שם מלא" value="'+esc(g.name)+'" style="font-weight:700"><button class="icon-del" data-act="guest-del" data-id="'+g.id+'">×</button></div>'
       + '<div class="row" style="margin-bottom:6px">'
-        + '<select data-act="guest-field" data-id="'+g.id+'" data-field="side" style="flex:1"><option value="">צד חתן/כלה</option>'+['כלה','חתן','משותף'].map(function(o){return '<option '+(g.side===o?'selected':'')+'>'+o+'</option>';}).join('')+'</select>'
+        + '<select data-act="guest-field" data-id="'+g.id+'" data-field="side" style="flex:1">'+sideOptions(g.side)+'</select>'
         + '<input type="text" data-act="guest-field" data-id="'+g.id+'" data-field="group" placeholder="שיוך לקבוצה" value="'+esc(g.group)+'" style="flex:1">'
       + '</div>'
       + '<div class="row" style="margin-bottom:6px">'
@@ -2597,7 +2702,7 @@ function renderGuests(){
 
 function renderEquipment(){
   var html = '<h2 class="pagetitle">ציוד ליום החתונה</h2><p class="pagesub">רשימת הציוד ליום הגדול</p>';
-  html += '<p class="sectionlabel">כלה</p><div class="card rose-accent">';
+  html += '<p class="sectionlabel">הציוד של '+esc(partner(0))+'</p><div class="card rose-accent">';
   state.equipment.bride.forEach(function(it){
     html += '<label class="row" style="padding:4px 0;border-bottom:1px solid rgba(0,0,0,0.05)">'
       + '<input type="checkbox" data-act="equip-toggle" data-side="bride" data-id="'+esc(it.id)+'" '+(it.done?'checked':'')+'>'
@@ -2607,7 +2712,7 @@ function renderEquipment(){
   });
   html += '</div><button class="ghost" data-act="equip-add" data-side="bride">+ הוספת פריט</button>';
   
-  html += '<p class="sectionlabel">חתן</p><div class="card blue">';
+  html += '<p class="sectionlabel">הציוד של '+esc(partner(1))+'</p><div class="card blue">';
   state.equipment.groom.forEach(function(it){
     html += '<label class="row" style="padding:4px 0;border-bottom:1px solid rgba(0,0,0,0.05)">'
       + '<input type="checkbox" data-act="equip-toggle" data-side="groom" data-id="'+it.id+'" '+(it.done?'checked':'')+'>'
@@ -3142,7 +3247,7 @@ mainEl.addEventListener("click", function(e){
   if(act==="task-add"){
     var taskText = prompt("הכנס את תוכן המשימה החדשה:");
     if(taskText){
-      state.tasks.push({id: uid(), c: "כללי", t: taskText, m: 7, n: "", done: false});
+      state.tasks.push({id: uid(), personalEdit:true, c: "כללי", t: taskText, m: 7, n: "", done: false});
       saveTasks();
       renderTab();
     }
@@ -3153,7 +3258,7 @@ mainEl.addEventListener("click", function(e){
     var mo = Number(t.dataset.months);
     var taskText = prompt("הכנס את תוכן המשימה החדשה:");
     if(taskText){
-      state.tasks.push({id: uid(), c: "כללי", t: taskText, m: mo, n: "", done: false});
+      state.tasks.push({id: uid(), personalEdit:true, c: "כללי", t: taskText, m: mo, n: "", done: false});
       saveTasks();
       renderTab();
     }
@@ -3165,7 +3270,7 @@ mainEl.addEventListener("click", function(e){
     var itemName = prompt("הכנס שם להוצאה חדשה:");
     if(itemName){
       if(!state.budgetCats[catId]) state.budgetCats[catId] = [];
-      state.budgetCats[catId].push({id: uid(), name: itemName, tip: "", cost: "", deposit: ""});
+      state.budgetCats[catId].push({id: uid(), personalEdit:true, name: itemName, tip: "", cost: "", deposit: ""});
       saveBudget();
       renderTab();
     }
@@ -3283,7 +3388,7 @@ mainEl.addEventListener("click", function(e){
   }
   if(act==="guests-template"){
     const link=document.createElement("a");
-    link.href="./BRIDEHOOD-Guests.xlsx";link.download="BRIDEHOOD-Guests.xlsx";
+    link.href=namesWorkbook();setTimeout(()=>URL.revokeObjectURL(link.href),30000);link.download="BRIDEHOOD-Guests.xlsx";
     document.body.append(link);link.click();link.remove();
     return;
   }
@@ -3441,7 +3546,7 @@ mainEl.addEventListener("change", function(e){
             state.guests.push({
               id: uid(),
               name: String(r[0]||""),
-              side: String(r[1]||""),
+              side: sideValue(r[1]),
               group: String(r[2]||""),
               seats: String(r[3]||"2"),
               phone: String(r[4]||""),
@@ -3502,32 +3607,32 @@ mainEl.addEventListener("change", function(e){
 mainEl.addEventListener("click", function(e){
   var label=e.target.closest(".name-display");
   if(!label) return;
-  var field=label.nextElementSibling;
-  label.hidden=true;
-  field.hidden=false;
-  field.focus();
+  editNames();
 });
-mainEl.addEventListener("keydown", function(e){
-  if(e.target.dataset.act==="profile-name" && e.key==="Enter" && !e.isComposing) e.target.blur();
-});
-mainEl.addEventListener("focusout", function(e){
-  var field=e.target;
-  if(field.dataset.act!=="profile-name" || !field.value.trim()) return;
-  var label=field.previousElementSibling;
-  label.textContent=field.value.trim();
-  label.hidden=false;
-  field.hidden=true;
-});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 mainEl.addEventListener("input", function(e){
   var t = e.target;
   var act = t.dataset.act;
   
-  if(act==="profile-name"){
-    state.profile.name = t.value;
-    saveProfile();
-    return;
-  }
+
+
+
+
+
 
   if(act==="wed-date"){
     state.profile.weddingDate = t.value;
@@ -3539,7 +3644,7 @@ mainEl.addEventListener("input", function(e){
   if(act==="task-text-edit"){
     var taskItem = state.tasks.find(function(x){ return x.id === t.dataset.id; });
     if(taskItem){
-      taskItem.t = t.value;
+      taskItem.personalEdit=true;taskItem.t = t.value;
       t.closest("details").querySelector("summary").textContent=t.value || "משימה";
       saveTasks();
     }
@@ -3552,7 +3657,7 @@ mainEl.addEventListener("input", function(e){
     var field = t.dataset.field;
     var item = state.budgetCats[catId] ? state.budgetCats[catId].find(function(x){ return x.id === itemId; }) : null;
     if(item){
-      item[field] = t.value;
+      if(field==="name")item.personalEdit=true;item[field] = t.value;
       saveBudget();
 
       if(field==="name") t.closest("details").querySelector("summary span").textContent=t.value || "הוצאה";
@@ -3698,7 +3803,7 @@ document.addEventListener("click", async function(e){
     if(!owner||button.disabled||!byId("acceptPolicy").checked)return;
     button.disabled=true;
     var account=db.collection("users").doc(owner.uid).collection("data");
-    var profile={...state.profile,brideName:b,groomName:g,name:b+" ו"+g,email:em,phone:ph};
+    var profile={...state.profile,pairLayout:document.querySelector("#welcomeScreen [data-pair][aria-pressed=true]")?.dataset.pair||"",brideName:b,groomName:g,name:b+" ו"+g,email:em,phone:ph};
     var info={bride:b,groom:g,email:em,phone:ph};
     try{
       var lead=db.collection("leads").doc();
