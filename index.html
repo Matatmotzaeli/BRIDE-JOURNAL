@@ -434,7 +434,7 @@ body #main #bjq-root .bjq-price-range b,body #main #bjq-root .bjq-verdict-head s
 body #main #bjq-root .bjq-verdict-head{flex-wrap:wrap}
 body #main #bjq-root .bjq-disclaimer,body #main #bjq-root .bjq-note,body #main #bjq-root .bjq-addons-info{font-size:13px;line-height:1.65}
 body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
-.bh-return{scroll-margin-top:64px;padding:14px 16px;background:#f9f3ee;border-radius:16px;margin:0 0 18px;line-height:1.6}.bh-return a{color:#604533;margin-left:18px}</style></head>
+</style></head>
 <body>
 
 <!-- Undo Toast Container -->
@@ -2632,7 +2632,6 @@ function renderTab(){
   document.querySelectorAll("#bottomNav button").forEach(function(b){ b.classList.toggle("active", b.dataset.tab===currentTab); });
 }
 function switchTab(tab){
-  if(currentTab!==tab)document.querySelector(".bh-return")?.remove();
   if(tab!==currentTab && Object.hasOwnProperty.call(RENDERERS,tab)) journalMetrics.event("section_view",{section_name:tab});
   currentTab = tab; importMsg=""; activeVendorGuideId=null; renderTab(); window.scrollTo(0,0); }
 
@@ -2651,17 +2650,18 @@ async function hasJournalOrAgreement(user){
 
 // Only known tool links may select a tab, and only after normal authentication.
 function openJournalStart(){
- const url=new URL(location.href),tool=url.searchParams.get('tool');
- const intro={meal:'חשבו את העלות למנה כולל התוספות.',tasks:'סמנו מה כבר סגרתם ומה נשאר לתכנון.',budget:'רכזו את ההוצאות מול התקציב שלכם.',vendors:'בחרו ספק והזינו את ההצעה כדי לראות את טווח המחירים.',guests:'הורידו את התבנית ומלאו משורה 2. הייבוא מוסיף לרשימה הקיימת. כמות ריקה תיחשב לשניים.',equipment:'סמנו מה כבר ארזתם ליום החתונה.',sideEvents:'כאן מתכננים את האירועים שמסביב לחתונה.',venue:'רכזו את הפרטים של האולמות שבדקתם.',alcohol:'העריכו כמה בקבוקים תצטרכו לאירוע.',inspiration:'שמרו את הרעיונות שאהבתם במקום אחד.',vendorGuides:'בחרו ספק כדי להתכונן לפגישה.'};
- if(!state.meta.seenWelcome || !Object.hasOwn(intro,tool)){switchTab('home');return}
- switchTab(tool);
- const target=tool==='vendors'?document.getElementById('bjq-root'):document.getElementById('tabContent');
- const banner=document.createElement('div');banner.className='bh-return';
- banner.textContent=intro[tool];
- banner.insertAdjacentHTML('beforeend','<br><a href="./">חזרה לבית</a><a href="https://chat.whatsapp.com/BuVp95z2G9oG1slsQ1MOa0" target="_blank" rel="noopener noreferrer">הצטרפות לקהילה ↖</a>');
- target.before(banner);
- url.searchParams.delete('tool');history.replaceState(history.state,'',url.href);
- requestAnimationFrame(()=>banner.scrollIntoView({block:'start'}));
+  const url=new URL(location.href);
+  const tool=url.searchParams.get('tool');
+  if(!state.meta.seenWelcome || !['meal','vendors','alcohol'].includes(tool)){
+    switchTab("home");
+    return;
+  }
+  switchTab(tool);
+  url.searchParams.delete('tool');
+  try {history.replaceState(history.state,'',url.href);} catch(e){}
+  if(tool==='vendors')requestAnimationFrame(()=>{
+    document.getElementById('bjq-root')?.scrollIntoView({block:'center'});
+  });
 }
 async function enterJournal(user){
   await loadAll();
