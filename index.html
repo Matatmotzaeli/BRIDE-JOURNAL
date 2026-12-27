@@ -434,6 +434,28 @@ body #main #bjq-root .bjq-price-range b,body #main #bjq-root .bjq-verdict-head s
 body #main #bjq-root .bjq-verdict-head{flex-wrap:wrap}
 body #main #bjq-root .bjq-disclaimer,body #main #bjq-root .bjq-note,body #main #bjq-root .bjq-addons-info{font-size:13px;line-height:1.65}
 body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
+
+/* Compact, scrollable RTL onboarding, including short Safari viewports. */
+#welcomeScreen{display:block;align-items:flex-start;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px calc(24px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+#welcomeScreen .welcome-inner{margin:auto;min-width:0;max-width:440px;font:400 16px/1.4 Assistant,Arial,sans-serif;color:#432f29}
+#welcomeScreen h1{font-size:28px;margin:4px 0}
+#welcomeScreen h2{font-size:20px;margin:12px 0 4px}
+#welcomeScreen p{margin:4px 0}
+#welcomeScreen .welcome-eyebrow{font-size:13px;letter-spacing:.4px}
+#welcomeScreen .bj-auth-final{font-size:14px!important}
+#welcomeScreen .welcome-intro{font-size:15px}
+#welcomeScreen .welcome-form-panel{background:#fff9;border:1px solid #ebded5;border-radius:18px;padding:0 12px 14px;margin:14px 0}
+#welcomeScreen .pair-options{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0 12px}
+#welcomeScreen .pair-options button{border:1px solid #decec6;background:#fff;color:#523731;border-radius:12px;font:600 15px Assistant,Arial,sans-serif;min-height:44px;padding:5px 1px;white-space:nowrap}
+#welcomeScreen .pair-options button[aria-pressed=true]{background:#654339;color:white;border-color:#654339}
+#welcomeScreen .welcome-fields{display:grid;gap:10px}
+#welcomeScreen .welcome-fields input{margin:0;width:100%;min-width:0;min-height:46px;font-size:16px;padding:10px 12px;text-align:right;background:white;border:1px solid #decec6;border-radius:12px;color:#432f29}
+#welcomeScreen .welcome-fields input::placeholder{color:#76645e;opacity:1;direction:rtl}
+#welcomeScreen .consent{display:flex;align-items:flex-start;text-align:right;gap:9px;font-size:14px;line-height:1.42;margin:12px 0}
+#welcomeScreen .consent input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;flex:none;width:19px;height:19px;min-height:0;padding:0;margin:2px 0 0;accent-color:#654339}
+#welcomeScreen .consent small{display:block;font-size:13px}
+#welcomeScreen .welcome-privacy{font-size:13px}
+#welcomeScreen .welcome-cta{width:100%;min-height:48px;margin:12px 0 4px;font-size:17px}
 </style></head>
 <body>
 
@@ -451,7 +473,7 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
     <p style="font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 16px">המקום האישי שלכם לניהול ותכנון החתונה בראש שקט. התחברו כדי לשמור את המידע באופן מאובטח.</p>
     
     <p class="small">הזדהות באמצעות Google Firebase לצורך הפעלת החשבון. בהרשמה חדשה נדרש אישור <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>.</p>
-    <label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכימה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
+    <label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכים/ה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
     <!-- Login Card -->
     <div id="loginCard" class="card plain" style="text-align:right;margin-bottom:12px">
       <p style="font-size:12px;font-weight:700;margin:0 0 6px">התחברות לחשבון קיים</p><p class="bj-auth-explain">כבר יצרתם חשבון? השתמשו באימייל ובסיסמה של ההרשמה.</p>
@@ -489,7 +511,7 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 
 
 <!-- Guide Modal -->
-<dialog id="guideModal" aria-labelledby="guideTitle"><form method="dialog"><header class="between"><h2 id="guideTitle">המדריך ליומן</h2><button aria-label="סגירת המדריך">✕</button></header><label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכימה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
+<dialog id="guideModal" aria-labelledby="guideTitle"><form method="dialog"><header class="between"><h2 id="guideTitle">המדריך ליומן</h2><button aria-label="סגירת המדריך">✕</button></header><label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכים/ה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
     <details data-guide="home"><summary>בית</summary><p>לחצו על שמות הזוג כדי לערוך אותם. שינוי תאריך החתונה כאן מעדכן את הספירה לאחור ואת התאריכים במסך המשימות. הפלוס במרכז הסרגל מחזיר לכאן מכל מסך.</p></details>
 <details data-guide="tasks"><summary>משימות</summary><p>המשימות מסודרות לפי חודשים. סמנו משימה שהושלמה כדי לעדכן את הפס הירוק, או הפעילו „רק משימות שנותרו”. לחצו על שם משימה כדי לערוך, למחוק או להוסיף משימה לאותו חודש.</p></details>
 <details data-guide="budget"><summary>ניהול תקציב</summary><p>הזינו הכנסות צפויות ופתחו שורת הוצאה כדי לעדכן שם, עלות או מקדמה. סכומי הקטגוריות והיתרה מתעדכנים עם ההקלדה.</p></details>
@@ -513,7 +535,6 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
     </div>
 
     <div class="welcome-intro">
-      <div class="welcome-avatar" aria-hidden="true">מ</div>
       <div class="welcome-intro-copy">
         <strong>היי, אני מתת <span>· מלווה אתכם עד החופה</span></strong>
         <p>אני כאן לעזור לכם לאורך הדרך, וגם לענות על שאלות בקבוצת הוואטסאפ.</p>
@@ -522,20 +543,41 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 
     <div class="welcome-form-panel">
       <h2>קצת עליכם <span>כדי שהיומן יהיה אישי</span></h2>
+      <div class="pair-options" role="group" aria-label="הרכב הזוג">
+        <button type="button" aria-pressed="false" data-pair="mixed">חתן וכלה</button>
+        <button type="button" aria-pressed="false" data-pair="brides">כלה וכלה</button>
+        <button type="button" aria-pressed="false" data-pair="grooms">חתן וחתן</button>
+      </div>
       <div class="welcome-fields">
-        <input type="text" id="welcomeBride" placeholder="שם הכלה *" aria-label="שם הכלה - חובה" autocomplete="given-name">
-        <input type="text" id="welcomeGroom" placeholder="שם החתן *" aria-label="שם החתן - חובה">
+        <input type="text" id="welcomeBride" placeholder="שם 1 *" aria-label="שם 1 - חובה" autocomplete="given-name">
+        <input type="text" id="welcomeGroom" placeholder="שם 2 *" aria-label="שם 2 - חובה">
         <input type="email" id="welcomeEmail" placeholder="אימייל (לא חובה)" aria-label="כתובת אימייל" autocomplete="email">
-        <input type="tel" id="welcomePhone" placeholder="מספר טלפון *" aria-label="מספר טלפון - חובה" autocomplete="tel">
+        <input type="tel" dir="ltr" id="welcomePhone" placeholder="‏מספר טלפון *" aria-label="מספר טלפון - חובה" autocomplete="tel">
       </div>
     </div>
 
-    <p><label><input type="checkbox" id="acceptPolicy"> קראתי ואני מאשר/ת את <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>. אני מסכים/ה שיישמר אצל מתת מוצאלי עותק משמות בני הזוג, מספר הטלפון וכתובת הדוא״ל שאמסור בטופס (אם אמסור), בצירוף מזהה החשבון ומועד ההרשמה, לתיעוד פנימי בלבד. פרטי ההרשמה לא יימסרו לספקי חתונה לשיווק מטעמם.</label></p><p role="status" id="policyStatus"></p><p><label><input type="checkbox" id="communityUpdates"> אני רוצה לקבל עדכונים קהילתיים והמלצות לתכנון החתונה שלי <span aria-hidden="true">♡</span></label><br><small>רשות. העדכונים בדוא״ל ממתת מוצאלי, ויכולים לכלול הזמנות לקהילות והצעות לשירותים שלה. אפשר להסיר את עצמכם בכל עת.</small></p><p class="welcome-privacy">שמות ופרטי קשר נשמרים גם אצל מתת מוצאלי לתיעוד פנימי של ההרשמה. * שדה חובה</p>
-    <label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכימה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
+    <label class="consent"><input type="checkbox" id="acceptPolicy"><span> קראתי ואני מאשר/ת את <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>. אני מסכים/ה שיישמר אצל מתת מוצאלי עותק משמות בני הזוג, מספר הטלפון וכתובת הדוא״ל שאמסור בטופס (אם אמסור), בצירוף מזהה החשבון ומועד ההרשמה, לתיעוד פנימי בלבד. פרטי ההרשמה לא יימסרו לספקי חתונה לשיווק מטעמם.</span></label><p role="status" id="policyStatus"></p><label class="consent"><input type="checkbox" id="communityUpdates"><span> אני רוצה לקבל עדכונים קהילתיים והמלצות לתכנון החתונה שלי <span aria-hidden="true">♡</span><small>רשות. העדכונים בדוא״ל ממתת מוצאלי, ויכולים לכלול הזמנות לקהילות והצעות לשירותים שלה. אפשר להסיר את עצמכם בכל עת.</small></span></label><p class="welcome-privacy">שמות ופרטי קשר נשמרים גם אצל מתת מוצאלי לתיעוד פנימי של ההרשמה. * שדה חובה</p>
+    <label class="consent"><input type="checkbox" autocomplete="off" class="bj-analytics"><span>אני מסכים/ה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</span></label>
     <button class="primary welcome-cta" data-act="welcome-start">להתחיל בתכנון</button>
   </div>
 </div>
 
+<script>
+(function(){
+  const choices=document.querySelectorAll('#welcomeScreen [data-pair]');
+  const labels={mixed:['שם הכלה','שם החתן'],brides:['שם כלה 1','שם כלה 2'],grooms:['שם חתן 1','שם חתן 2']};
+  choices.forEach(button=>button.addEventListener('click',()=>{
+    const pair=button.getAttribute('aria-pressed')==='true'?null:button.dataset.pair;
+    choices.forEach(option=>option.setAttribute('aria-pressed',String(option.dataset.pair===pair)));
+    const names=labels[pair]||['שם 1','שם 2'];
+    ['welcomeBride','welcomeGroom'].forEach((id,i)=>{
+      const field=document.getElementById(id);
+      field.placeholder=names[i]+' *';
+      field.setAttribute('aria-label',names[i]+' - חובה');
+    });
+  }));
+})();
+</script>
 <div id="shell" style="display:none">
   <header class="topbar">
     <div class="header-actions">
@@ -3439,7 +3481,7 @@ document.addEventListener("click", async function(e){
     var ph = document.getElementById("welcomePhone").value.trim();
 
     if(!b || !g || !ph){
-      alert("נא למלא את כל שדות החובה: שם הכלה, שם החתן ומספר טלפון.");
+      alert("נא למלא את כל שדות החובה: שני השמות ומספר טלפון.");
       return;
     }
 
