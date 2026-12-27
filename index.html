@@ -2154,12 +2154,222 @@ function renderAlcohol(){
   return html;
 }
 
+// Local-only planner. Keep journal forms and their event handlers isolated.
+function mountParty(host,uid,date){
+ const root=host.attachShadow({mode:'open'}),key='bj_party2_'+uid;
+ const $=id=>root.getElementById(id), parts=s=>s.split('|'), money=n=>Math.round(n).toLocaleString('en-US')+' ₪';
+ 
+ const month=new Date(date).getMonth()+1;
+ const defaults=()=>({a:[],i:0,n:12,cap:500,bride:0,pay:0,season:!month?0:month>=6&&month<=9?1:month===12||month<=2?2:3,time:0,limits:[],pick:null,done:{},extra:{},cost:{},likes:[]});
+ let s=defaults(),filter=-1,cat=0,undo,maxPrice='',group='',summer=0;
+ try{Object.assign(s,JSON.parse(localStorage.getItem(key))||{})}catch{}
+ function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('warn').textContent='שמירה במכשיר אינה זמינה כרגע'}}
+ const types=parts('מסיבתית|מצחיקה|רגועה|יצירתית|הרפתקנית|פודית|אוהבת פינוק|אוהבת רגעים אישיים');
+ const qs=[
+ ['חמישי ב־23:30. מה היא אומרת?','ממשיכות לעוד מקום|רגע, חייבות קינוח|בואו נשב לדבר|מחר קמות לזריחה',['004','556','227','442']],
+ ['מה נשאר בגלריה אחרי חופשה?','לוקים ותמונות מושקעות|סרטונים קורעים|צלחות ומקומות חדשים|תמונות משותפות עם החברות',['330','110','554','772']],
+ ['שרים לה יום הולדת במסעדה. מה קורה?','היא קמה לרקוד|צוחקת ומצלמת|מסמיקה ומחכה שייגמר|ביקשה מראש לוותר',['001','113','227','226']],
+ ['מה הכי ישמח אותה במתנה?','חוויה שעוד לא ניסתה|אלבום ברכות|יום שדואגים לה להכול|משהו בעבודת יד',['440','773','662','337']],
+ ['מה התפקיד שלה בחבורה?','מרימה את כולן|מצחיקה בלי להתאמץ|מוצאת את המקומות הכי טובים|זאת שתמיד מקשיבה|דואגת לכל פרט',['001','110','554','772','336']],
+ ['מה הכי מבאס אותה ביציאה?','אין אווירה|רועש מדי לדבר|הכול מאולץ|המקום לא כמו בתמונות|שוב אותו דבר',['001','227','152','336','444']],
+ ['עד כמה החברות מכירות?','כולן חבורה אחת|כמה קבוצות שונות|רובן לא מכירות'],
+ ['מאיפה מגיעות החברות?','מאותו אזור|מכל הארץ|חלק בחו״ל']
+ ];
+ const limits=parts('ללא אלכוהול|גם מוקטיילים|נשים בלבד|כשרות|שמירת שבת|תוכן נקי|נגישות|בלי גובה|בלי מים|אלרגיות|בלי אירוח בבית');
+ const cats=parts('הכול|בילוי|אוכל|יצירה|ים וטבע|וולנס|לינה|בבית');
+ // group range, reference prices per attendee (zero means quote required), fit, restrictions, logistics
+ const rows=[
+ ['מסעדה שהופכת למסיבה',1,8,20,250,600,'051','רעש','לברר מתי מתחילה המוזיקה ומה מינימום ההזמנה'],
+ ['קריוקי בחדר פרטי',1,8,30,0,0,'104','רעש גיבוש','לסגור חדר פרטי ולבנות פלייליסט משותף'],
+ ['סדנת ריקוד עם החברות',1,10,30,100,200,'014','רעש גיבוש','לבחור שיר ולוודא שיש רחבה פנויה'],
+ ['הופעה חיה ויציאה אחריה',1,3,40,0,0,'041','רעש','לבדוק כרטיסים יחד ושעת סיום'],
+ ['מופע סטנדאפ פרטי',1,10,40,0,0,'102','במה','לתאם גבולות לתוכן מראש'],
+ ['חדר בריחה',1,8,15,110,135,'417','גיבוש','לבדוק אם נדרשת חלוקה לשני חדרים'],
+ ['מסיבת יאכטה בשקיעה',4,10,40,0,0,'403','מים חוץ','לוודא קיבולת, נקודת הפלגה וחלופה במקרה של ביטול'],
+ ['סדנת קוקטיילים ומוקטיילים',2,10,25,150,300,'015','גיבוש','לתאם חלופה ללא אלכוהול וכמות כוסות'],
+ ['סדנת בישול עם שף',2,8,20,220,330,'537','גיבוש','לבחור תפריט ולברר אם הוא מחליף ארוחה'],
+ ['ארוחת שף בחדר פרטי',2,8,20,250,600,'527','','לבדוק מינימום לסגירת חדר ודמי שירות'],
+ ['סיור טעימות בשוק',2,6,15,0,0,'541','חוץ','לברר כמה תחנות כלולות ומה מרחק ההליכה'],
+ ['יקב וטעימות יין',2,6,30,50,250,'526','יין','לתאם הסעה ולברר אם הטעימות כוללות אוכל'],
+ ['סדנת שוקולד',2,8,20,130,250,'531','גיבוש','לבדוק אלרגנים ולארגן אריזות לקחת הביתה'],
+ ['שזירת פרחים',3,6,15,120,240,'372','גיבוש','לתאם צבעים וכלים לקחת הביתה'],
+ ['קרמיקה וצביעה',3,6,14,150,230,'327','גיבוש','לתאם איסוף אחרי שריפה'],
+ ['בישום אישי',3,6,15,150,240,'367','','לבדוק רגישות לריחות'],
+ ['סדנת תכשיטים',3,6,15,120,240,'376','גיבוש','לברר אילו חומרים כלולים'],
+ ['סדנת נרות או מקרמה',3,4,18,0,0,'327','','לבחור תוצר ולבדוק זמן ייבוש'],
+ ['מיני ריטריט וולנס',5,5,15,0,0,'626','','לתאם יוגה, מדיטציה וזמן מנוחה'],
+ ['ספא ומסאז׳ במלון',5,3,15,250,425,'622','','לברר כמה טיפולים מתקיימים במקביל'],
+ ['סדנת איפור ושיער',5,4,20,0,0,'630','גיבוש','לוודא שיש עמדות ומראות לכולן'],
+ ['מעגל קלפים וברכות',5,3,20,0,0,'727','','לתאם מנחה ותוכן שמתאים לכלה'],
+ ['פיקניק בראנץ׳',4,5,15,100,250,'752','חוץ','לוודא צל ותוכנית גשם'],
+ ['משחק משימות וצילום בעיר',4,6,20,0,0,'413','חוץ גיבוש','להכין מסלול קצר וצוותים מעורבים'],
+ ['קיאקים קבוצתיים',4,6,20,0,0,'441','מים חוץ גיבוש אתגר','לברר תנאי השתתפות וציוד'],
+ ['פארק חבלים',4,6,15,0,0,'441','גובה חוץ אתגר','לוודא התאמה לכל המשתתפות'],
+ ['לילה במלון ויציאה קרובה',6,6,15,0,0,'065','','לבדוק מרחק הליכה וסידורי חדרים'],
+ ['גלמפינג עם החברות',6,8,25,300,800,'427','חוץ','לבדוק מקלחות, חשמל ותנאי ביטול'],
+ ['וילה עם בריכה',6,10,20,600,1500,'061','מים','לוודא מיטות, הגבלת רעש ודמי ניקיון'],
+ ['חופשה קצרה בחו״ל',6,4,10,1500,3500,'456','','לוודא תאריכים, מסמכים ותנאי ביטול'],
+ ['ערב מכתבים ופיג׳מות',7,5,15,100,300,'772','','לאסוף זיכרון מכל חברה מראש'],
+ ['ערב חלה וברכות',7,6,15,100,300,'725','גיבוש','לתאם מטבח, מצרכים וברכות'],
+ ['חידון נוסטלגי בסלון',7,5,15,100,300,'171','גיבוש','לאסוף ציטוטים ולערבב בין הקבוצות'],
+ ['מסיבת לופט עם די ג׳יי',1,10,30,200,500,'001','רעש','לבדוק ציוד הגברה ושעות רעש']
+ ];
+ const games=parts('כמה את מכירה אותו? צלמו מראש 15 תשובות ותנו לה לנחש|מי אמר את זה? הכינו ציטוטים אמיתיים ומומצאים|מי מכירה את הכלה? הכינו חידון ופרס קטן|בינגו רווקות — הדפיסו לוחות רגעים וסמנו תוך כדי|קופסת מכתבים — כל חברה מביאה זיכרון, הכלה קוראת בסוף|איך הכירו? ערכו תמונות וברכות מחו״ל למצגת|חפש את המטמון — הכינו רשימת צילומים לקבוצות|אמת או שקר — הכינו שתי עובדות וסיפור מומצא|עצות לנישואים — חלקו כרטיסים ושמרו לאלבום|חבילה עוברת — עטפו מתנה בשכבות עם שאלות');
+ const themes=parts('לילה לבן|דיסקו כסוף|ערב איטלקי|פרחים ופסטלים|צבעי שקיעה|חלוקים ולבן|חופשה בסגנון ריביירה|פיג׳מות');
+ const upgrades=['','פולארויד|בר שייקים','עגלת גלידה|צילום מיידי','אריזות אישיות|עמדת קפה','פולארויד|סלסילת פירות','בר אסאי|עיסוי ראש','שף פרטי|עמדת עיסוי','שולחן שוק|מראת סלפי'].map(parts);
+ const note='<small>טווח ייחוס, לא הצעת מחיר — לאמת מול הספק. דצמבר 2026</small>';
+ const btn=(t,k,i='',on=false)=>`<button type="button" data-k="${k}" data-i="${i}" class="${on?'on':''}" ${['ans','limit','type','like'].includes(k)?'aria-pressed="'+on+'"':''}>${t}</button>`;
+ const select=(label,id,opts,val)=>`<label>${label}<select id="${id}">${parts(opts).map((x,i)=>`<option value="${i}" ${i===val?'selected':''}>${x}</option>`).join('')}</select></label>`;
+ const num=(label,id,v,min=0)=>`<label>${label}<input id="${id}" type="number" inputmode="numeric" min="${min}" value="${v}"></label>`;
+ const has=i=>s.limits.includes(i);
+ function allowed(i,n=s.n,season=s.season,browse=false){
+  const [,c,l,h,,,tags,f]=rows[i];
+  return (!n||n>=l&&n<=h)&&(browse||(s.time>=2)===(c===6))&&!(!browse&&s.time===2&&i===29)&&!(!browse&&s.time===0&&[24,25].includes(i))&&
+    !(season===2&&f.includes('חוץ')||has(7)&&f.includes('גובה')||has(8)&&f.includes('מים')||has(10)&&c===7||
+    (has(0)||has(1)||has(2))&&f.includes('יין')||has(1)&&f.includes('אתגר')||s.a[2]>=2&&f.includes('במה')||
+    (has(5)||has(2))&&i===4||s.a[5]===1&&f.includes('רעש')||s.a[5]===2&&[4,32].includes(i));
+ }
+ function rank(){
+  let w=types.map(()=>0);
+  qs.slice(0,6).forEach((q,i)=>{for(const t of q[2][s.a[i]]||'')w[t]++});
+  const score=i=>{const [,c,,,,,t,f]=rows[i];return (i===0&&w[0]>=3?6:0)+(i===6&&s.season===1?7:0)+w[t[0]]*3+w[t[1]]*2+w[t[2]]+(s.a[6]>0&&f.includes('גיבוש')?5:0)+(s.a[7]===1&&[1,2].includes(c)?2:0)+(s.time===1&&[4,5].includes(c)?5:0)+(s.time===0&&c===1?3:0)+(has(2)&&i===31?9:0)-(c===7&&(w[0]+w[4]>w[7]+w[2])?30:0)};
+  let pool=rows.map((_,i)=>i).filter(i=>allowed(i)&&score(i)>=0),out=[];
+  while(pool.length&&out.length<5){
+    const points=i=>score(i)-out.filter(j=>rows[j][1]===rows[i][1]).length*5;
+    pool.sort((a,b)=>points(b)-points(a));out.push(pool.shift())
+  }return out
+ }
+ function base(i,n=s.n){
+  const r=rows[i],floor=i===28?9000:0;
+  return r[4]?[Math.max(floor,n*r[4]),Math.max(floor,n*r[5])]:null
+ }
+ function each(v,n=s.n){return s.pay===1?v/n:Math.max(0,v-(s.pay===2?s.bride:0))/(n-1)}
+ function price(i,n=s.n){
+  let r=base(i,n);
+  if(n===s.n&&s.cost[i]&&Object.keys(s.cost[i]).length){
+    const v=values(i).reduce((a,b)=>a+b,0),p=Math.ceil(each(v));
+    if(v)return '<div class="'+(p>s.cap?'red':'green')+'">לפי החישוב שלך · '+money(p)+' לאחת · '+(p>s.cap?'חריגה של '+money(p-s.cap):'בתקציב')+'</div>';
+  }
+  if(!r)return '<strong>מחיר לבירור</strong><small>בדקי הצעה לפני שמחליטות</small>';
+  const [a,b]=r.map(v=>Math.ceil(each(v,n)));
+  return `<div class="${a>s.cap?'red':b>s.cap?'amber':'green'}"><b>${a}–${b} ₪ לאחת</b> · ${a>s.cap?'חריגה מ־'+money(a-s.cap):b>s.cap?'עד '+money(b-s.cap)+' מעל התקציב':'בתקציב'}</div>`
+ }
+ function why(i){
+  let r=rows[i],f=r[7];
+  if(s.a[6]>0&&f.includes('גיבוש'))return 'יש להן מה לעשות יחד מהרגע הראשון, גם כשעוד לא מכירות.';
+  if(s.a[2]>=2&&[3,5,7].includes(r[1]))return 'אפשר ליהנות ביחד בלי להעמיד אותה מול כולן.';
+  return parts('מוזיקה ואווירה למי שתמיד רוצה להמשיך לעוד מקום.|מלא הזדמנויות לצחוק יחד.|זמן לשיחה בקצב שלה.|חוויה יצירתית עם מזכרת משלה.|חוויה חדשה שתזכרו יחד.|האוכל הוא חלק מהחוויה עצמה.|הזדמנות להתפנק ולתת לאחרות לדאוג לפרטים.|מקום לסיפורים ולרגעים אישיים.')[r[6][0]]
+ }
+ const style=`<style>
+ :host{display:block;color:#482f2c;font:16px/1.45 Assistant,Arial,sans-serif;direction:rtl;padding-bottom:90px}
+ *{box-sizing:border-box}section,details,article{background:#fffcf9;padding:15px;border-radius:19px;border:1px solid #ebded6;margin:12px 0;scroll-margin:85px}article{background:white}h2,h3,p{margin:4px 0 9px}h2{font-size:23px}h3{font-size:19px}small{display:block;color:#745950;font-size:14px}summary{cursor:pointer;font-weight:650;padding:4px 0}
+ button,a,input,select,textarea{font:inherit;color:inherit;background:white;min-height:44px;border:1px solid #decec6;border-radius:13px;padding:9px 11px;min-width:0;max-width:100%}button,a{cursor:pointer;text-decoration:none;display:inline-block}button.on,a{color:white;background:#742f42;border-color:#742f42}label{display:block;margin:6px 0}input,textarea,select{display:block;width:100%;margin-top:4px}input[type=checkbox]{display:inline;vertical-align:middle;min-height:0;width:18px;height:18px;accent-color:#742f42;margin-inline-end:6px}
+ .flex{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid label{font-size:15px}.grid input{font-size:16px}#hero{background:linear-gradient(120deg,#f1d6d6,#fcf2e8);position:relative;overflow:hidden;padding:19px}#hero svg{position:absolute;width:30%;left:0;top:0;color:#8b4654}#hero p{max-width:72%}progress{width:100%;accent-color:#742f42;height:7px}.red,.amber,.green{padding:8px;border-radius:9px;margin:8px 0}.red{background:#ffe8e7;color:#a21f23}.green{background:#ebf3e9;color:#315b38}.amber{background:#fff1d4;color:#855006}article:has(.red){border-color:#da827c}#share{background:#fff3f1}#checks label{padding:7px 0;border-bottom:1px solid #eee}#checks label:has(:checked){text-decoration:line-through;color:#856561}button:focus-visible{outline:3px solid #995c4b}#notice{white-space:pre-line}#catalog article{padding:10px} [hidden]{display:none!important}
+ </style>`;
+ function config(){return '<div class="grid">'+num('כמה כולל הכלה?','n',s.n,3)+num('תקציב לאחת ₪','cap',s.cap)+select('משך','time','ערב|יום שלם|לילה|שני לילות',s.time)+select('עונה','season','כל העונות|קיץ|חורף|מעבר',s.season)+'</div>'+select('השתתפות הכלה','pay','לא משלמת|כמו כולן|סכום קבוע',s.pay)+(s.pay===2?num('כמה הכלה שמה בסך הכול? ₪','bride',s.bride):'')}
+ function question(){
+  const i=s.i,q=qs[i],last=i===10;
+  if(last)return '<section id="quiz"><h2>מה מתאים לה?</h2>'+config()+'<small>שני את התקציב כדי לראות מה נכנס בו. המחירים מתייחסים לחוויה בלבד, לפני תוספות.</small>'+note+'<div class="flex">'+btn('עריכת תשובות','prev')+btn('התחלה מחדש','reset')+'</div></section><div id="results"></div>';
+  let body=q?'<h3>'+q[0]+'</h3><div class="flex">'+parts(q[1]).map((t,j)=>btn(t,'ans',j,s.a[i]===j)).join('')+'</div>':i===8?config():'<h3>מה חשוב לקחת בחשבון?</h3><div class="flex">'+limits.map((t,j)=>btn(t,'limit',j,has(j))).join('')+'</div>';
+  return '<section id="quiz"><small>שאלה '+(i+1)+' מתוך 10</small><progress value="'+(i+1)+'" max="10"></progress>'+body+'<div class="flex">'+(i?btn('חזרה','prev'):'')+(q?btn('דילוג','skip'):'')+btn(i===9?'לראות התאמות':'הבא ←','next','',true)+'</div>'+btn('התחלה מחדש','reset')+(undo?btn('ביטול איפוס','undo'):'')+'</section>'
+ }
+ function card(i,compact=false){
+  const r=rows[i];return `<article><small>${cats[r[1]]} · ${r[2]}–${r[3]} משתתפות</small><h3>${r[0]}</h3>${compact?'':'<p>'+why(i)+'</p>'}<div data-price="${i}">${price(i,compact&&group?+group:s.n)}</div>${r[4]?note:''}<small>${r[8]}</small><div class="flex">${btn('לתכנון','plan',i,true)+btn(s.likes.includes(i)?'♥ נשמר':'♡ לשמור','like',i,s.likes.includes(i))+btn('שיתוף','send',i)}</div></article>`
+ }
+ function results(){if($('results'))$('results').innerHTML=rank().map(i=>card(i)).join('')||'<section>לא מצאנו התאמה לגודל הקבוצה ולתנאים האלה. נסי משך אחר או בדקי את מספר המשתתפות.</section>'}
+ function catalog(){
+  $('types').innerHTML=types.map((t,i)=>btn(t,'type',i,filter===i)).join('');
+  let n=+group||s.n;
+  let list=rows.map((r,i)=>i).filter(i=>{let r=rows[i];return (filter<0||r[6].includes(String(filter)))&&(!cat||cat===r[1])&&allowed(i,n,summer||s.season,s.i<10)&&(!maxPrice||base(i,n)&&each(base(i,n)[0],n)<=+maxPrice)});
+  $('list').innerHTML=list.map(i=>card(i,true)).join('')||'<p>אין התאמות בסינון הזה. נסי לשנות קטגוריה, משך או גודל קבוצה.</p>'
+ }
+ const labels=parts('מקום ולינה|אוכל ושתייה|פעילות|עיצוב ומתנות|הסעה|צילום ותוספות');
+ const extras=i=>upgrades[rows[i][1]];
+ function values(i){
+  const b=base(i),v=Array(8).fill(0);if(b)v[2]=Math.round((b[0]+b[1])/2);
+  return v.map((x,j)=>s.cost[i]?.[j]??x)
+ }
+ function details(i){
+  const [title,c]=rows[i],theme=themes[c],game=s.a[7]===2?5:s.a[6]>0?3:s.a[2]>=2?4:({1:1,2:7,3:8,4:6,5:4,6:5,7:2})[c];
+  const line=c===6?'הגעה והתארגנות ← פעילות משותפת ← ארוחת ערב ומכתבים ← בראנץ׳ למחרת':s.time===1?'10:00 קפה והיכרות ← 11:00 פעילות ← 13:00 ארוחה ← 15:00 תמונות וברכות':'20:00 קבלת פנים ← 20:30 משחק ← 21:00 פעילות ← 23:00 קינוחים וברכות';
+  const todo=['רשימת מוזמנות ואישור הגעה','לבדוק זמינות, נסיעות ותקציב נוח לכולן','לקבוע תאריך ואחראית גבייה',rows[i][8],...parts(['','לבדוק שעת סיום וחזרה הביתה','לוודא תפריט ומגבלות מזון','לבדוק מה כלול בחומרים','לשלוח נקודת מפגש ולוודא חלופה למזג אוויר','לתאם ציוד ולבוש נוח','לאשר חלוקת חדרים ושעת פינוי','לארגן מקומות ישיבה וניקיון'][c]),s.a[6]>0?'להכין משחק היכרות לקבוצות מעורבות':'להכין משחק אחד',s.a[7]===2?'לאסוף ברכות מחברות בחו״ל':'לתאם הסעה או נהגת תורנית',...s.limits.map(j=>parts('לסכם שתייה ללא אלכוהול|להזמין מוקטיילים|לוודא מתחם וצוות לנשים בלבד|לאמת תעודת כשרות|לתאם יום חול או מוצאי שבת|לתאם תוכן נקי|לוודא נגישות ושירותים|לוודא שהכול במפלס הקרקע|לתאם פעילות יבשה|לבדוק אלרגנים מול המטבח|לאשר מקום מחוץ לבית')[j]),'לתאם לבוש ומתנה לכלה'];
+  return {title,theme,game:games[game],line,todo}
+ }
+ function plan(){
+  if(s.pick===null)return '';
+  const i=s.pick,d=details(i),v=values(i);
+  return `<section id="plan"><small>התוכנית שלי</small><h2>${d.title}</h2><p>תמה מוצעת · ${d.theme}</p><p>${d.game}</p><small>${d.line}</small><h3>כמה יוצא לכל אחת?</h3><small>${base(i)?'הזנו את אמצע הטווח במחיר הפעילות כבסיס לכל החוויה. הוסיפי רק מה שלא כלול.':'מלאי את המחיר שקיבלת ואת התוספות בנפרד.'} כל סכום הוא לכל הקבוצה בש״ח.</small><div class="grid">${labels.map((l,j)=>num(l,'v'+j,v[j])).join('')}</div><b>איך לשדרג? רק אם תרצו</b><div class="grid">${extras(i).map((l,j)=>num(l,'v'+(6+j),v[6+j])).join('')}</div><div id="total" aria-live="polite"></div>${note}${i===28?'<small>מסיבת וילה מלאה מתחילה בכ־9,000 ₪.</small>':''}<div class="flex">${btn('איפוס עלויות','clearCost')+btn('שיתוף התוכנית','send',i,true)}</div><h3>צ׳קליסט למארגנת</h3><div id="checks">${d.todo.map((t,j)=>'<label><input type="checkbox" data-check="'+j+'" '+(s.done[i+'-'+t]?'checked':'')+'>'+t+'</label>').join('')}</div>${btn('שיתוף הצ׳קליסט','checklist',i)}</section>`
+ }
+ function total(){
+  root.querySelectorAll('[data-price]').forEach(el=>el.innerHTML=price(+el.dataset.price,el.closest('#list')&&group?+group:s.n));
+  if(!$('total'))return;
+  let v=values(s.pick).reduce((a,b)=>a+b,0),p=each(v);
+  $('total').innerHTML=!v?'הזיני מחיר לחישוב':`<p class="${p>s.cap?'red':'green'}">${money(v)} בסך הכול · ${money(Math.ceil(p))} למשלמת · ${p>s.cap?'חריגה של '+money(Math.ceil(p-s.cap)):'בתקציב'}</p>`+(s.pay===2&&s.bride>v?'הסכום של הכלה גבוה מהעלות. בדקי את הסכומים.':'')
+ }
+ const ask='מה כלול במחיר כולל מע״מ ונסיעות? מה המינימום? מה תנאי הדחייה והביטול? מה קורה בגשם או אם חברות מבטלות? מה צריך להכין? יש כשרות ונגישות? מה לגבי אוכל מבחוץ, דמי ניקיון ושעת סיום?';
+ function render(target){
+  root.innerHTML=style+`<section id="hero"><svg viewBox="0 0 140 185" fill=none stroke=currentColor stroke-width="1.4" stroke-linecap=round><g transform="rotate(-13 70 95)"><path d="M21 55Q68 48 115 55L68 97Z M68 97V150M46 154Q68 144 90 154Q71 158 46 154Z"/><path fill="#a95564" fill-opacity=".36" d="M32 65Q52 61 103 65L68 96Z"/><path d="M43 69L105 27M69 112C9 79 37 149 69 112C118 76 115 143 69 112Q54 129 55 148M69 112Q81 126 94 133"/><circle fill="#823044" cx="55" cy="61" r="7"/><circle fill="#a95c6d" cx="68" cy="53" r="7"/></g><path d="M105 99q0 12-9 12q9 0 9 12q0-12 9-12q-9 0-9-12M32 15q0 9-7 9q7 0 7 9q0-9 7-9q-7 0-7-9"/></svg><h2>מסיבת רווקות</h2><p>את מכירה אותה הכי טוב. בואי נגלה איזו מסיבה היא תאהב.</p><div class="flex">${btn(s.i===10?'להתאמות':s.i?'להמשיך בשאלון':'מתחילות','quiz','',true)+btn('לרעיונות','ideas')+(s.pick!==null?btn('לתוכנית שלי','jump'):'')}</div></section><small id="warn"></small>${question()}${plan()}<div id="likes"></div>
+  <details id="ideas"><summary>איזו כלה היא? · כל הרעיונות</summary><small>לחצי על טיפוס לסינון. לחיצה נוספת מבטלת אותו.</small><div class="flex" id="types"></div>${select('קטגוריה','cat',cats.join('|'),cat)}<div class="grid">${num('גודל קבוצה','group',group,3)+num('סינון עד ₪','maxPrice',maxPrice)}</div>${select('עונה','summer','לפי השאלון|קיץ|חורף|מעבר',summer)}<small>בסיום השאלון הרעיונות מותאמים גם למשך ולמגבלות. סינון מחיר ידני מציג רק רעיונות עם טווח ידוע.</small>${btn('ניקוי סינון','clean')}<div id="list"></div></details>
+  <details><summary>משחקים, תמה וסדר הערב</summary><p>פעילות מרכזית אחת וזמן חופשי לדבר, לצחוק ולצלם.</p><p>${themes.join(' · ')}</p>${games.map(g=>'<p>♡ '+g+'</p>').join('')}<small>20:00 אוכל קל · 21:00 משחק · 21:30 פעילות · 23:00 קינוחים ומכתבים · חצות ריקודים</small></details>
+  <details><summary>מה לשאול לפני שסוגרות?</summary><p>${ask}</p>${btn('להעתקה ושיתוף','ask')}</details>
+  <section id="share" hidden><h3>הודעה מוכנה לעריכה</h3><textarea rows="8" id="msg"></textarea><div class="flex"><a id="wa" target="_blank" rel="noopener noreferrer">פתיחה בוואטסאפ ↗</a>${btn('העתקה','copy')+btn('סגירה','close')}</div><small id="notice">אם וואטסאפ לא נפתח, אפשר להעתיק את ההודעה לקבוצה.</small></section>`;
+  results();total();catalog();likes();save();if(target==='ideas')$('ideas').open=true;if(target)go(target)
+ }
+ function likes(){$('likes').innerHTML=s.likes.length?'<section><b>שמרתי בצד</b>'+s.likes.map(i=>'<div class="flex">'+btn(rows[i][0],'plan',i)+btn('הסרה','like',i)+'</div>').join('')+'</section>':''}
+ function go(id){$(id)?.scrollIntoView({block:'start'})}
+ function share(text){$('msg').value=text;$('share').hidden=false;link();go('share')}
+ function link(){$('wa').href='https://wa.me/?text='+encodeURIComponent($('msg').value)}
+ function resetFilters(){filter=-1;cat=summer=0;group=maxPrice=''}
+ function valid(){for(let id of ['n','cap','bride'])if($(id)&&(!$(id).value||!$(id).reportValidity())){$(id).focus();return false}return true}
+ root.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const k=b.dataset.k,i=Number(b.dataset.i),toggle=a=>a.includes(i)?a.filter(x=>x!==i):[...a,i];
+  if(k==='quiz'||k==='jump'||k==='ideas'){if(k==='ideas')$('ideas').open=true;go(k==='jump'?'plan':k);return}
+  if(k==='ans'||k==='limit'){if(k==='ans')s.a[s.i]=i;else s.limits=toggle(s.limits);save();root.querySelectorAll('[data-k="'+k+'"]').forEach(x=>{let on=k==='ans'?x===b:has(+x.dataset.i);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});return}
+  if(['prev','next','skip'].includes(k)){if(k==='next'&&!valid())return;if(k==='skip')s.a[s.i]=null;s.i+=k==='prev'?-1:1;if(s.i===10&&s.pick!==null&&!allowed(s.pick))s.pick=null;undo=null;resetFilters();return render('quiz')}
+  if(k==='reset'){undo=s;s=defaults();s.likes=undo.likes.slice();resetFilters();return render('quiz')}
+  if(k==='undo'&&undo){s=undo;undo=null;return render('quiz')}
+  if(k==='type'){filter=filter===i?-1:i;catalog();return}
+  if(k==='clean'){resetFilters();return render('ideas')}
+  if(k==='like'){s.likes=toggle(s.likes);save();likes();root.querySelectorAll('[data-k="like"][data-i="'+i+'"]').forEach(x=>{if(x.closest('#likes'))return;let on=s.likes.includes(i);x.textContent=on?'♥ נשמר':'♡ לשמור';x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});return}
+  if(k==='plan'){
+    if(b.closest('#list')&&+group>=3&&Number.isInteger(+group))s.n=+group;
+    if(s.i<10&&rows[i][1]===6)s.time=i===29?3:2;
+    s.pick=i;return render('plan')}
+  if(k==='clearCost'){delete s.cost[s.pick];return render('plan')}
+  if(k==='close'){$('share').hidden=true;return}
+  if(k==='copy'){try{await navigator.clipboard.writeText($('msg').value);$('notice').textContent='הועתקה'}catch{$('msg').focus();$('msg').select();$('notice').textContent='הטקסט מסומן. בחרי העתקה.'}return}
+  if(k==='ask')return share(ask);
+  if(k==='checklist')return share(rows[i][0]+'\n'+details(i).todo.map(t=>(s.done[i+'-'+t]?'✓ ':'□ ')+t).join('\n'));
+  if(k==='send'){
+   const n=b.closest('#list')&&+group>=3?+group:s.n,d=details(i),p=base(i,n),v=values(i).reduce((a,b)=>a+b,0),chosen=n===s.n&&(s.pick===i||s.cost[i])&&v;
+   share(['בנות, יש כיוון למסיבת הרווקות 🤍',d.title+' · '+d.theme,n+' משתתפות כולל הכלה',chosen?'לפי התכנון שלנו כ־'+money(Math.ceil(each(v)))+' למשלמת':p?Math.ceil(each(p[0],n))+'–'+Math.ceil(each(p[1],n))+' ₪ למשלמת':'מחיר לבירור',s.pay===2?'הכלה משתתפת ב־'+money(s.bride):s.pay===1?'מתחלקות שווה בשווה':'הכלה עלינו',d.line,'הערכה בלבד, נוודא מול הספק. מה אומרות?'].join('\n'))
+  }
+ });
+ root.addEventListener('input',e=>{
+  const x=e.target,id=x.id,n=Math.max(0,Number(x.value)||0);
+  if(id==='msg')return link();
+  if(x.dataset.check!==undefined){s.done[s.pick+'-'+details(s.pick).todo[+x.dataset.check]]=x.checked;save();return}
+  if(id==='group'||id==='maxPrice'){if(id==='group')group=x.value;else maxPrice=x.value;catalog();return}
+  if(!x.validity.valid||x.value==='')return;
+  if(/^v[0-7]$/.test(id)){(s.cost[s.pick]??={})[id[1]]=n;total();save();return}
+  if(['cap','bride','n'].includes(id)){s[id]=n;save();if(id==='n'){if(s.pick!==null&&!allowed(s.pick)){s.pick=null;$('plan')?.remove();save()}results();}root.querySelectorAll('[data-price]').forEach(el=>el.innerHTML=price(+el.dataset.price,el.closest('#list')&&group?+group:s.n));total();if(id==='n')catalog()}
+ });
+ root.addEventListener('change',e=>{
+  let x=e.target,id=x.id;
+  if(id==='cat'||id==='summer'){if(id==='cat')cat=+x.value;else summer=+x.value;catalog();return}
+  if(['time','season','pay'].includes(id)){s[id]=+x.value;if(s.pick!==null&&!allowed(s.pick))s.pick=null;render();return}
+  if(x.type==='number'&&(!x.value||!x.validity.valid)&&!['group','maxPrice'].includes(id)){x.value=id.startsWith('v')?values(s.pick)[+id[1]]:s[id]}
+ });
+ render()
+}
+
 function renderSideEvents(){
   var html = '<h2 class="pagetitle">'+esc(bjText('sideEvents','title','אירועים נלווים'))+'</h2><p class="pagesub">'+esc(bjText('sideEvents','subtitle','ריכוז המידע, הלו"ז והדגשים לאירועים שמסביב לחתונה'))+'</p>';
   
   html += '<div class="segmented-control">';
   html += '<button class="'+(currentSideSubtab==='challah'?'active':'')+'" data-act="side-subtab" data-sub="challah">🌾 '+esc(bjText('sideEvents','challahTitle','הפרשת חלה'))+'</button>';
-  html += '<button class="'+(currentSideSubtab==='bachelorette'?'active':'')+'" data-act="side-subtab" data-sub="bachelorette">🎉 '+esc(bjText('sideEvents','bacheloretteTitle','מסיבת רווקות'))+'</button>';
+  html += '<button class="'+(currentSideSubtab==='bachelorette'?'active':'')+'" data-act="side-subtab" data-sub="bachelorette">'+esc(bjText('sideEvents','bacheloretteTitle','מסיבת רווקות'))+'</button>';
   html += '<button class="'+(currentSideSubtab==='mikveh'?'active':'')+'" data-act="side-subtab" data-sub="mikveh">💧 '+esc(bjText('sideEvents','mikvehTitle','מקווה'))+'</button>';
   html += '</div>';
 
@@ -2187,11 +2397,7 @@ function renderSideEvents(){
     });
     html += '</div></div>';
   } else if(currentSideSubtab === 'bachelorette'){
-    html += '<div class="card plain" style="text-align:center;padding:20px 10px">'
-      + '<p style="font-size:22px;margin:0 0 4px">🎉</p>'
-      + '<h3 style="margin:0 0 4px;color:var(--rose-900);font-size:14px;font-weight:800">רשימת השראה למסיבת רווקות</h3>'
-      + '<p class="small muted" style="margin:0">כאן תופיע רשימת ההשראה, הרעיונות והדגשים שלנו למסיבת הרווקות!</p>'
-    + '</div>';
+    html += '<div id="bjParty"></div>';
   } else if(currentSideSubtab === 'mikveh'){
     html += '<div class="card">'
       + '<h3 style="margin:0 0 2px;color:var(--rose-900);font-size:14px;font-weight:800">ציוד ודגשים למקווה</h3>'
@@ -2671,6 +2877,8 @@ function renderTab(){
   if(!RENDERERS[currentTab]) currentTab = "home";
   document.getElementById("tabContent").dataset.screen=currentTab;
   document.getElementById("tabContent").innerHTML = RENDERERS[currentTab]();
+  const planner=document.getElementById("bjParty");
+  if(planner && currentUser)mountParty(planner,currentUser.uid,state.profile?.weddingDate);
   document.querySelectorAll("#bottomNav button").forEach(function(b){ b.classList.toggle("active", b.dataset.tab===currentTab); });
 }
 function switchTab(tab){
@@ -2694,6 +2902,7 @@ async function hasJournalOrAgreement(user){
 function openJournalStart(){
   const url=new URL(location.href);
   const tool=url.searchParams.get('tool');
+  if(state.meta.seenWelcome && tool==='bachelorette'){currentSideSubtab='bachelorette';switchTab('sideEvents');return;}
   if(!state.meta.seenWelcome || !['meal','vendors','alcohol'].includes(tool)){
     switchTab("home");
     return;
