@@ -975,24 +975,42 @@ var VENUE_Q_SEED = [
 {cat:"שעת האירוע", q:"מה העלות של כל שעה נוספת? עד איזו שעה אפשר למשוך את האירוע? (חמישי או שישי)", tip:"חשוב חשוב !!!", critical:true}
 ];
 
-var CONSTR_RANGES=[
-{s:'2027-04-22',e:'2027-04-28',l:'פסח',c:'#7F77DD',bg:'#EEEDFE'},
-{s:'2027-04-23',e:'2027-06-08',l:'ספירת העומר',c:'#BA7517',bg:'#FAEEDA'},
-{s:'2027-07-22',e:'2027-08-12',l:'בין המצרים',c:'#BA7517',bg:'#FAEEDA'},
-{s:'2027-10-15',e:'2027-10-23',l:'סוכות ושמחת תורה',c:'#7F77DD',bg:'#EEEDFE'}
-];
-var CONSTR_SINGLES={
-'2027-03-26':{l:'מעבר לשעון קיץ',c:'#888780',bg:'#F1EFE8'},
-'2027-05-24':{l:'ל"ג בעומר - מקובל לחתונות',c:'#1D9E75',bg:'#E1F5EE'},
-'2027-05-03':{l:'יום הזיכרון לשואה',c:'#D85A30',bg:'#FAECE7'},
-'2027-05-10':{l:'יום הזיכרון לחללי מערכות ישראל',c:'#D85A30',bg:'#FAECE7'},
-'2027-05-11':{l:'יום העצמאות',c:'#1D9E75',bg:'#E1F5EE'},
-'2027-10-01':{l:'ראש השנה',c:'#7F77DD',bg:'#EEEDFE'},
-'2027-10-02':{l:'ראש השנה',c:'#7F77DD',bg:'#EEEDFE'},
-'2027-10-04':{l:'צום גדליה',c:'#BA7517',bg:'#FAEEDA'},
-'2027-10-07':{l:'7 באוקטובר',c:'#D85A30',bg:'#FAECE7'},
-'2027-10-10':{l:'יום כיפור',c:'#7F77DD',bg:'#EEEDFE'},
-'2027-10-11':{l:'יום כיפור',c:'#7F77DD',bg:'#EEEDFE'}
+const journalDates27={
+ '03-22':'תענית אסתר עד צאת הכוכבים · בערב פורים',
+ '03-23':'פורים · בדקו לפי מקום החופה',
+ '03-24':'שושן פורים · בדקו לפי מקום החופה',
+ '03-26':'מעבר לשעון קיץ',
+ '04-21':'ערב פסח · החג נכנס בשקיעה',
+ '05-03':'בערב מתחיל יום הזיכרון לשואה ולגבורה',
+ '05-04':'יום הזיכרון לשואה ולגבורה עד הערב',
+ '05-10':'בערב מתחיל יום הזיכרון לחללי מערכות ישראל',
+ '05-11':'יום הזיכרון · בערב מתחיל יום העצמאות',
+ '05-12':'יום העצמאות · בדקו מנהג בספירה',
+ '05-24':'ל״ג בעומר מתחיל בשקיעה בלבד · בררו לגבי חופת ערב',
+ '05-25':'ל״ג בעומר · יש הנוהגים להתחתן ביום זה. לרוב הספרדים מ־26.5 בבוקר',
+ '05-26':'ל״ד בעומר · למרבית הספרדים מהבוקר. יש הנוהגים להמתין לר״ח סיוון',
+ '06-03':'בערב מתחיל יום ירושלים · בדקו את שעת החופה',
+ '06-04':'יום ירושלים · יש היתר גם לממתינים לר״ח סיוון',
+ '06-05':'ר״ח סיוון מתחיל בערב · בדקו לגבי מוצאי שבת',
+ '06-06':'ר״ח סיוון · סיום הגבלת הנישואין גם לפי המנהג האשכנזי הוותיק בארץ',
+ '06-10':'ערב שבועות · החג נכנס בשקיעה',
+ '06-11':'שבועות · החג ממשיך ישירות לשבת',
+ '07-21':'בשקיעה מתחיל י״ז בתמוז · בררו לגבי חופת ערב',
+ '07-22':'צום י״ז בתמוז · תחילת בין המצרים',
+ '08-03':'בין המצרים · בשקיעה מתחיל חודש אב',
+ '08-11':'תשעת הימים · צום תשעה באב מתחיל בשקיעה',
+ '08-12':'תשעה באב · בדקו גם לגבי מוצאי הצום',
+ '08-13':'י׳ באב · בררו לגבי מנהגי אבלות בבוקר',
+ '10-01':'ערב ראש השנה · החג נכנס בשקיעה',
+ '10-02':'ראש השנה · יום ראשון של החג',
+ '10-03':'ראש השנה · יום שני עד צאת החג',
+ '10-04':'צום גדליה עד צאת הכוכבים',
+ '10-07':'7 באוקטובר',
+ '10-10':'ערב יום כיפור · הצום מתחיל לפני השקיעה',
+ '10-11':'יום כיפור עד צאת הצום',
+ '10-15':'ערב סוכות · החג נכנס בשקיעה',
+ '10-23':'שמיני עצרת ושמחת תורה בישראל',
+ '10-31':'מעבר לשעון חורף'
 };
 
 var ONB_STEPS = [
@@ -2725,9 +2743,25 @@ function renderEquipment(){
 }
 
 function constrInfo(iso){
-  if(CONSTR_SINGLES[iso]) return CONSTR_SINGLES[iso];
-  for(var i=0;i<CONSTR_RANGES.length;i++){ var r=CONSTR_RANGES[i]; if(iso>=r.s && iso<=r.e) return {l:r.l,c:r.c,bg:r.bg}; }
-  return null;
+ const day=new Date(iso+'T12:00:00').getDay(), key=iso.slice(5);
+ const weekend=day===5?'שישי · בדקו שעת סיום לפני כניסת שבת':day===6?'שבת · לחופת ערב בדקו את שעת צאת השבת וההיערכות':'';
+ let note='',kind=1;
+ if(iso.startsWith('2027-')){
+  note=journalDates27[key]||'';
+  const within=(a,b)=>key>=a&&key<=b;
+  if(within('04-22','04-28')) note='פסח וחול המועד בישראל'+(key==='04-28'?' עד צאת החג · בערב חלים מנהגי העומר':'');
+  if(within('10-16','10-22')) note='סוכות וחול המועד בישראל';
+  if(within('04-29','05-23'))note=[note,'ספירת העומר · נהוג להימנע מחתונות, בדקו לפי המנהג'].filter(Boolean).join(' · ');
+  if(within('05-27','06-02'))note='ספירת העומר · יש המתחתנים כעת ויש הממתינים לר״ח סיוון (6.6)';
+  if(within('07-23','08-02'))note='בין המצרים · רבים נמנעים מחתונות. בחלק מקהילות ספרד נמנעים רק מר״ח אב';
+  if(within('08-04','08-10'))note='תשעת הימים · נהוג להימנע מחתונות';
+  if(within('04-22','04-28')||within('10-02','10-03')||within('10-16','10-23')||['06-11','10-11'].includes(key))kind=2;
+  if(['03-26','10-31','06-06','10-07'].includes(key))kind=0;
+ }
+ if(!note&&!weekend)return null;
+ if(weekend&&!kind)kind=1;
+ const [c,bg]=[['#514946','#eeeae7'],['#754208','#fff0d8'],['#54387d','#ede5fa']][kind];
+ return {l:[note,kind===2&&day===5?'':weekend].filter(Boolean).join(' · '),c,bg}
 }
 
 function renderCalendar(){
@@ -2747,14 +2781,15 @@ function renderCalendar(){
     var selected = state.venue.dates.indexOf(iso)!==-1;
     var style = meta ? ('background:'+meta.bg+';color:'+meta.c+';font-weight:800;') : 'background:var(--cream)';
     if(selected) style += 'border:2px solid var(--rose-600);';
-    html += '<div class="calcell" style="'+style+'" data-act="cal-day" data-date="'+iso+'" title="'+(meta?esc(meta.l):'')+'">'+d+'</div>';
+    html += '<button type="button" class="calcell" aria-pressed="'+selected+'" aria-label="'+iso+(meta?' · '+esc(meta.l):'')+'" style="border:0;padding:0;width:100%;min-width:0;min-height:0;'+style+'" data-act="cal-day" data-date="'+iso+'" title="'+(meta?esc(meta.l):'')+'">'+d+'</button>';
   }
   html += '</div>';
+  html+='<p style="font-size:12px;line-height:1.55;margin:9px 0">'+(calYear===2027?'<b style="color:#54387d">סגול · חג</b>　<b style="color:#754208">כתום · דורש בירור</b>　אפור · מידע<br>לחצו על יום לסימון ולפירוט. לפני סגירה בדקו את שעת החופה ומנהג המשפחה מול הרבנות.':'מחוץ ל־2027 מוצגים רק ימי שישי ושבת. אין מידע על חגים וצומות לשנה זו.')+'</p>';
   if(state.venue.dates.length){
     html += '<div style="margin-top:6px">';
     state.venue.dates.slice().sort().forEach(function(iso){
       var meta = constrInfo(iso);
-      html += '<span class="chip">'+iso.split('-').reverse().join('.')+(meta?(' · '+esc(meta.l)):'')+' <button data-act="date-remove" data-date="'+iso+'">×</button></span>';
+      html += '<span class="chip" style="max-width:100%;white-space:normal;line-height:1.5;font-size:12px;border-radius:12px">'+iso.split('-').reverse().join('.')+(meta?(' · '+esc(meta.l)):'')+' <button data-act="date-remove" data-date="'+iso+'">×</button></span>';
     });
     html += '</div>';
   }
