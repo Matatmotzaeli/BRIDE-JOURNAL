@@ -466,7 +466,11 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 #pairEditor button{flex:1;border:0;border-radius:14px;background:#f3e9e2;color:inherit;min-height:44px;font:inherit}
 #pairEditor button.primary{background:#624439;color:white}
 .name-display::after{content:'✎';display:inline-block;margin-inline-start:6px;font-size:15px}
-</style></head>
+</style><link rel="manifest" href="./journal.webmanifest">
+<link rel="apple-touch-icon" href="./bj-180.png">
+<meta name="apple-mobile-web-app-title" content="BRIDE JOURNAL">
+<script src="./install.js" defer></script>
+</head>
 <body>
 
 <!-- Undo Toast Container -->
@@ -484,7 +488,7 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
     
     <p class="small">הזדהות באמצעות Google Firebase לצורך הפעלת החשבון. בהרשמה חדשה נדרש אישור <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>.</p>
     <label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכים/ה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
-    <!-- Login Card -->
+    <div hidden class="bj-install" dir="rtl" style="margin:10px 0;text-align:center"><button type="button" aria-expanded="false" style="background:#eed7da;color:#50372d;border:0;border-radius:22px;padding:8px 18px;font:600 16px Assistant,sans-serif;cursor:pointer">הוסיפי את היומן למסך הבית</button><div hidden style="line-height:1.5;padding:8px;text-align:right" role="status"></div></div><!-- Login Card -->
     <div id="loginCard" class="card plain" style="text-align:right;margin-bottom:12px">
       <p style="font-size:12px;font-weight:700;margin:0 0 6px">התחברות לחשבון קיים</p><p class="bj-auth-explain">כבר יצרתם חשבון? השתמשו באימייל ובסיסמה של ההרשמה.</p>
       <input type="email" id="authEmail" placeholder="אימייל" style="margin-bottom:6px;direction:ltr;text-align:right">
@@ -523,7 +527,7 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 <!-- Guide Modal -->
 <dialog id="guideModal" aria-labelledby="guideTitle"><form method="dialog"><header class="between"><h2 id="guideTitle">המדריך ליומן</h2><button aria-label="סגירת המדריך">✕</button></header><label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכים/ה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
     <details data-guide="home"><summary>בית</summary><p>לחצו על שמות הזוג כדי לערוך אותם. שינוי תאריך החתונה כאן מעדכן את הספירה לאחור ואת התאריכים במסך המשימות. הפלוס במרכז הסרגל מחזיר לכאן מכל מסך.</p></details>
-<details data-guide="tasks"><summary>משימות</summary><p>המשימות מסודרות לפי חודשים. סמנו משימה שהושלמה כדי לעדכן את הפס הירוק, או הפעילו „רק משימות שנותרו”. לחצו על שם משימה כדי לערוך, למחוק או להוסיף משימה לאותו חודש.</p></details>
+<div hidden class="bj-install" dir="rtl" style="margin:10px 0;text-align:center"><button type="button" aria-expanded="false" style="background:#eed7da;color:#50372d;border:0;border-radius:22px;padding:8px 18px;font:600 16px Assistant,sans-serif;cursor:pointer">הוסיפי את היומן למסך הבית</button><div hidden style="line-height:1.5;padding:8px;text-align:right" role="status"></div></div><details data-guide="tasks"><summary>משימות</summary><p>המשימות מסודרות לפי חודשים. סמנו משימה שהושלמה כדי לעדכן את הפס הירוק, או הפעילו „רק משימות שנותרו”. לחצו על שם משימה כדי לערוך, למחוק או להוסיף משימה לאותו חודש.</p></details>
 <details data-guide="budget"><summary>ניהול תקציב</summary><p>הזינו הכנסות צפויות ופתחו שורת הוצאה כדי לעדכן שם, עלות או מקדמה. סכומי הקטגוריות והיתרה מתעדכנים עם ההקלדה.</p></details>
 <details data-guide="venue"><summary>אולם</summary><p>בדקו תאריכים, חפשו במאגר האולמות והוסיפו אולמות למעקב. שאלון הביקור עוזר לרכז את המידע לכל אולם.</p></details>
 <details data-guide="meal"><summary>מחשבון מחיר מנה</summary><p>הזינו מחיר בסיס, מספר מוזמנים ועלויות נוספות. המחשבון מחלק עלויות קבועות בין המוזמנים ומוסיף אותן למחיר המנה.</p></details>

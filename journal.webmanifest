@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "name": "BRIDE JOURNAL",
+  "short_name": "BRIDE JOURNAL",
+  "lang": "he",
+  "dir": "rtl",
+  "display": "standalone",
+  "background_color": "#fffaf6",
+  "theme_color": "#EED7DA",
+  "icons": [
+    {
+      "src": "./bj-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "./bj-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
