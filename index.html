@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>BRIDE_JOURNAL | by Matat</title>
-    <link rel="icon" type="image/svg+xml" href="./brand-favicon.svg?v=1">
+    <link rel="icon" type="image/png" href="./bj192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -466,7 +466,9 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 #pairEditor button{flex:1;border:0;border-radius:14px;background:#f3e9e2;color:inherit;min-height:44px;font:inherit}
 #pairEditor button.primary{background:#624439;color:white}
 .name-display::after{content:'✎';display:inline-block;margin-inline-start:6px;font-size:15px}
-</style></head>
+</style><link rel="manifest" href="./journal.webmanifest"><link rel="apple-touch-icon" href="./bj180.png">
+<meta name="theme-color" content="#634537"><meta name="apple-mobile-web-app-title" content="Bride Journal"><meta name="apple-mobile-web-app-capable" content="yes">
+<script defer src="./install.js"></script></head>
 <body>
 
 <!-- Undo Toast Container -->
@@ -485,7 +487,7 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
     <p class="small">הזדהות באמצעות Google Firebase לצורך הפעלת החשבון. בהרשמה חדשה נדרש אישור <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>.</p>
     <label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכים/ה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
     <!-- Login Card -->
-    <div id="loginCard" class="card plain" style="text-align:right;margin-bottom:12px">
+    <div class="bj-install" hidden style="margin:10px auto;text-align:center"><button type="button" aria-expanded="false" style="font:inherit;color:#634537;background:#faf7f2;border:1px solid #ddd3c7;border-radius:22px;padding:8px 16px">הוספה למסך הבית</button><p hidden style="font-size:15px;line-height:1.5"></p></div><div id="loginCard" class="card plain" style="text-align:right;margin-bottom:12px">
       <p style="font-size:12px;font-weight:700;margin:0 0 6px">התחברות לחשבון קיים</p><p class="bj-auth-explain">כבר יצרתם חשבון? השתמשו באימייל ובסיסמה של ההרשמה.</p>
       <input type="email" id="authEmail" placeholder="אימייל" style="margin-bottom:6px;direction:ltr;text-align:right">
       <input type="password" id="authPassword" placeholder="סיסמה" style="margin-bottom:8px;direction:ltr;text-align:right">
@@ -521,7 +523,7 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 
 
 <!-- Guide Modal -->
-<dialog id="guideModal" aria-labelledby="guideTitle"><form method="dialog"><header class="between"><h2 id="guideTitle">המדריך ליומן</h2><button aria-label="סגירת המדריך">✕</button></header><label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכים/ה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
+<dialog id="guideModal" aria-labelledby="guideTitle"><form method="dialog"><header class="between"><h2 id="guideTitle">המדריך ליומן</h2><button aria-label="סגירת המדריך">✕</button></header><div class="bj-install" hidden style="margin:10px auto;text-align:center"><button type="button" aria-expanded="false" style="font:inherit;color:#634537;background:#faf7f2;border:1px solid #ddd3c7;border-radius:22px;padding:8px 16px">הוספה למסך הבית</button><p hidden style="font-size:15px;line-height:1.5"></p></div><label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכים/ה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
     <details data-guide="home"><summary>בית</summary><p>לחצו על שמות הזוג כדי לערוך אותם. שינוי תאריך החתונה כאן מעדכן את הספירה לאחור ואת התאריכים במסך המשימות. הפלוס במרכז הסרגל מחזיר לכאן מכל מסך.</p></details>
 <details data-guide="tasks"><summary>משימות</summary><p>המשימות מסודרות לפי חודשים. סמנו משימה שהושלמה כדי לעדכן את הפס הירוק, או הפעילו „רק משימות שנותרו”. לחצו על שם משימה כדי לערוך, למחוק או להוסיף משימה לאותו חודש.</p></details>
 <details data-guide="budget"><summary>ניהול תקציב</summary><p>הזינו הכנסות צפויות ופתחו שורת הוצאה כדי לעדכן שם, עלות או מקדמה. סכומי הקטגוריות והיתרה מתעדכנים עם ההקלדה.</p></details>
