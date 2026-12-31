@@ -170,7 +170,7 @@
 /* Palette sampled from bride-journal-system/styles.css. Color-only app variables. */
 :root {
   --cream:#FAF7F3; --rose-50:#F6EFEB; --rose-100:#E9D8D1;
-  --rose-300:#CFA9A2; --rose-600:#B77F79; --rose-900:#91605B;
+  --rose-300:#CFA9A2; --rose-600:#B77F79; --rose-900:#654633;
   --ink:#302B28; --muted:#81776F; --border:#E9E1D8;
   --green:#7F8E7A; --green-bg:#EFF2EB;
   --amber:#A47A52; --amber-bg:#F7EFE3;
@@ -178,7 +178,7 @@
 }
 .bj-home{color:var(--ink);display:flex;flex-direction:column;gap:7px;padding-bottom:4px}
 .bj-home .bj-welcome{background:#FAF7F3;border:1px solid var(--border);border-radius:12px;text-align:center;padding:10px 12px 8px}
-.bj-home .bj-eyebrow{letter-spacing:.5px;color:var(--rose-dark,#91605B);margin:0 0 2px}
+.bj-home .bj-eyebrow{letter-spacing:.5px;color:var(--rose-dark,#654633);margin:0 0 2px}
 .bj-home .bj-name-input{display:block;background:transparent;border:0;border-bottom:1px solid #DCC7BE;border-radius:0;max-width:300px;margin:0 auto 3px;padding:1px 0;text-align:center;color:var(--ink)}
 .bj-home .bj-count-number{line-height:1;color:var(--rose-900)}
 .bj-home .bj-count-label{color:var(--muted);margin:2px 0}
@@ -311,7 +311,7 @@
 /* Bride Journal free app home v3 — approved visual preview, real user data and working navigation. */
 #shell:has(.bj-home-v3){height:100dvh;min-height:0;overflow:hidden}
 #shell:has(.bj-home-v3)>main{min-height:0;padding:8px 16px calc(70px + env(safe-area-inset-bottom));overflow-y:auto;background:#fff}
-.bj-home-v3{--v3-rose:#91605B;display:flex;flex-direction:column;justify-content:center;gap:clamp(13px,2vh,19px);min-height:100%;margin:auto;max-width:450px;color:var(--ink)}
+.bj-home-v3{--v3-rose:#654633;display:flex;flex-direction:column;justify-content:center;gap:clamp(13px,2vh,19px);min-height:100%;margin:auto;max-width:450px;color:var(--ink)}
 .bj-v3-hello{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .bj-v3-hello h1{font-size:23px;margin:0;font-weight:800;line-height:1.2}
 .bj-v3-hello span{color:var(--muted);font-size:12px}
@@ -468,7 +468,7 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 .name-display::after{content:'✎';display:inline-block;margin-inline-start:6px;font-size:15px}
 </style><link rel="manifest" href="./journal.webmanifest"><link rel="apple-touch-icon" href="./bj180.png">
 <meta name="theme-color" content="#634537"><meta name="apple-mobile-web-app-title" content="Bride Journal"><meta name="apple-mobile-web-app-capable" content="yes">
-<script defer src="./install.js"></script></head>
+<script defer src="./install.js?v=28"></script></head>
 <body>
 <style>
 #bjStage{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 52% 42%,#fffefb 2%,#f3f1e9 70%,#eae6da);color:#422919;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:auto;text-align:center;padding:24px 22px;isolation:isolate;font:16px/1.45 Assistant,Arial,sans-serif}
@@ -502,13 +502,96 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 @keyframes bjGlint{50%{opacity:.32}}
 @keyframes bjIn{from{transform:translateY(7px);opacity:.6}}
 @media(prefers-reduced-motion:reduce){#bjStage *,#bjStage:before,#bjStage:after,#bjStatus:before{animation:none!important}}
+:root{--cream:#f5f4ee;--rose-50:#f2efe9;--rose-100:#e2d9ca;--rose-300:#b9a188;--rose-600:#624330;--rose-900:#402719;--ink:#392d25;--muted:#71665c;--border:#e2ded4}
+.bj-home-v3{--v3-rose:#61402d}
+#authScreen,#welcomeScreen{background:radial-gradient(ellipse at top,#fffefa,#f1f0e8);padding:calc(14px + env(safe-area-inset-top)) 17px calc(18px + env(safe-area-inset-bottom));align-items:safe center}
+#authScreen .inner,#welcomeScreen .inner{margin:auto;max-width:410px;font-size:16px}
+#authScreen .card.plain{border:1px solid #ede9df;border-radius:23px;padding:18px 16px 15px;background:#ffffffdb;box-shadow:0 9px 32px #36261809}
+#authScreen .bj-auth-heading{font:700 21px/1.35 Assistant,Arial;text-align:center;margin:0 0 14px}
+#authScreen :is(input:not([type=checkbox]),button),#welcomeScreen .welcome-fields input{font:500 16px/1.35 Assistant,Arial;min-height:46px;border-radius:13px}
+#authScreen input:not([type=checkbox]){background:#faf9f6;border:1px solid #e3dfd5;padding:10px 13px}
+#authScreen .row{gap:8px;margin-top:6px}
+#authScreen button.primary,#welcomeScreen .welcome-cta{background:#462c1e;font-weight:700;border-radius:13px}
+#authScreen .secondary{color:#492e1d;background:#f2eee7;border:1px solid #e3dacc}
+#authScreen .bj-auth-recover{display:block;margin:auto;text-align:center;font-size:15px}
+#authScreen .small,#authScreen .bj-auth-status,#welcomeScreen :is(.consent,.consent small,.welcome-privacy){font:400 15px/1.45 Assistant,Arial;color:#5f534a}
+#authScreen .inner>label.small{display:flex;text-align:right;gap:5px;align-items:flex-start}
+#authScreen input[type=checkbox]{flex:none;width:18px!important;height:18px;accent-color:#533626}
+#authScreen #btnGoogleAuth{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;background:white;border:1px solid #d9d5cb}
+#authScreen .bjLogin27 img{width:72px}
+#authScreen .bjLogin27 strong{font-size:27px}
+#authScreen .bjLogin27 p{font-size:17px;margin:9px auto}
+#authScreen .wa28{display:flex;align-items:center;justify-content:center;margin:14px auto 6px;gap:9px;color:#412919;font:700 16px Assistant,Arial;text-decoration:none;min-height:44px}
+.wa28:before{content:'';background:#507e63;box-shadow:0 0 0 4px #e1ebe3;border-radius:50%;width:8px;height:8px}
+#welcomeScreen .welcome-intro{display:none}
+#welcomeScreen .welcome-form-panel{background:#fff;border-color:#ded8cd}
+#welcomeScreen .bj-auth-final{font-size:16px!important}
+#tabContent:is([data-screen=meal],[data-screen=alcohol]) .card,#tabContent .card:has([data-act=vcalc-field]){border-radius:17px;border:1px solid #dfd8cc;background:#fcfbf7;color:#402919}
+#tabContent:is([data-screen=meal],[data-screen=alcohol]) .card:is(.rose-accent,.green),#tabContent .card:has([data-act=vcalc-field]){background:#f1eee5}
+#tabContent:is([data-screen=meal],[data-screen=alcohol]) .small,#tabContent .card:has([data-act=vcalc-field]) .small{font-size:14px!important;line-height:1.45}
+#tabContent:is([data-screen=meal],[data-screen=alcohol]) input:not([type=checkbox]),#tabContent input[data-act=vcalc-field]{background:#fff;font-size:16px;min-height:42px;border-radius:10px}
+body #main #bjq-root .bjq-judge{background:#472d1e}
+#bjStage .skip28{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;font-size:15px}
+#bjStage .split28{position:fixed;inset:0;display:none;pointer-events:none}
+#bjStage.reveal28{background:none;overflow:hidden}
+#bjStage.reveal28 :is(.bjScene,.skip28),#bjStage.reveal28:before,#bjStage.reveal28:after{display:none}
+#bjStage.reveal28 .split28{display:block}
+.split28>div{position:absolute;top:0;bottom:0;width:50.2%;background:linear-gradient(#f7f5ee,#fffef9 46%,#efece1);animation:wing28 1.55s cubic-bezier(.68,0,.25,1) both}
+.wingL{left:0;--end:-103%;--sign:-9deg}.wingR{right:0;--end:103%;--sign:9deg}
+.split28 img,.split28 svg{position:absolute;top:50%;width:min(37vw,178px);height:auto;animation:stamp28 1.5s ease-in-out both;filter:drop-shadow(0 8px 11px #50352117)}
+.split28 img{left:-22%;transform-origin:42% 50%}
+.split28 svg{right:-22%}
+@keyframes wing28{0%,36%{transform:translateX(0)}100%{transform:translateX(var(--end))}}
+@keyframes stamp28{0%{transform:translateY(-50%) scale(.45);opacity:0}24%{opacity:1}48%{transform:translateY(-50%) scale(1.04)}100%{transform:translateY(-50%) scale(1.42) rotate(var(--sign))}}
+#bjStage .demo28{position:relative;margin:10px auto 5px;height:174px;width:122px;background:#f3f1eb;border:4px solid #30261f;border-radius:22px;box-shadow:0 7px 14px #45321a1a;overflow:hidden;color:#402919;font:600 11px/1.2 Arial}
+.demo28:before{content:"";position:absolute;top:5px;height:6px;width:34px;border-radius:6px;left:40px;background:#30261f}
+.demo28 img{width:44px;border-radius:10px;margin:28px auto 4px;display:block}
+.demo28 .tray28{position:absolute;inset:auto 0 0;background:white;height:35px;display:grid;place-items:center}
+.demo28 .sheet28{position:absolute;inset:auto 3px 3px;background:white;box-shadow:0 -6px 15px #4d35211a;border-radius:14px;padding:11px 2px;animation:sheet28 8s infinite}
+.sheet28 b{display:block;padding:9px 0;margin-top:6px;border-radius:6px;background:#f3f1ee;font-size:10px}
+.demo28 .last28{position:absolute;inset:15px 0 0;background:#fff;padding-top:8px;animation:last28 8s infinite}
+.last28 strong{display:block;color:#126ac0;text-align:left;margin-left:9px}
+.demo28 .touch28{width:39px;position:absolute;left:42px;top:143px;animation:finger28 8s infinite;filter:drop-shadow(0 2px 4px #55442e44)}
+@keyframes sheet28{0%,20%{transform:translateY(130%)}29%,99%{transform:none}100%{transform:translateY(130%)}}
+@keyframes last28{0%,53%,99%,100%{opacity:0}59%,95%{opacity:1}}
+@keyframes finger28{0%,21%{transform:translateY(0)}16%,48%,81%{opacity:.6}18%{transform:scale(.82)}33%,51%{transform:translateY(-24px)}48%{transform:translateY(-26px) scale(.82)}63%,85%{transform:translate(-39px,-112px)}81%{transform:translate(-39px,-112px) scale(.82)}94%,100%{opacity:0}}
+#bjStage.setting28 .bjMonogram{display:none}
+#bjStage.setting28 h1{margin:0 0 3px;font-size:24px}
+#bjStage.setting28 h2{margin:11px 0 5px;font-size:20px}
+#bjStage.setting28 ol{font-size:16px;line-height:1.36;margin:9px auto}
+#bjStage.setting28 .bjScene{padding:0}
+#bjStage #bjContinue{background:#442b1d;color:white;border-radius:24px;margin:2px auto;padding-inline:28px}
+#bjStage #bjCopy{font-size:15px}
+@media(prefers-reduced-motion:reduce){#bjStage .demo28,#bjStage .skip28{display:none}}
+#authScreen .bjLogin27 img{border-radius:18px}
+#authScreen input::placeholder{color:#76695e;opacity:1}
+#authScreen .small a{color:#4e3422;text-underline-offset:3px}
+#authScreen .inner>p.small{margin:8px 0}
+#authScreen .row button{min-width:0}
+#bjStage.setting28 .bjScene{animation:none}
+#bjStage.setting28 .demo28{overflow:visible}
+.demo28 .tray28{border-radius:0 0 18px 18px}
+.demo28 .last28{border-radius:0 0 17px 17px}
+@keyframes sheet28{0%,19%,100%{opacity:0;transform:translateY(12px)}28%,92%{opacity:1;transform:none}97%{opacity:0}}
+#bjStage .demo28 .touch28{top:136px;left:38px;width:35px}
+#bjStage.setting28 ol{margin-top:24px}
+#bjStage.setting28:has(#demo28[hidden]) ol{margin-top:14px}
+#bjStage #bjNative{background:#442b1d;color:white}
+#bjStage:has(#bjNative:not([hidden])) #bjContinue{background:none;color:#442b1d}
 </style>
 <section id="bjStage" dir="rtl" aria-label="BRIDE JOURNAL">
+<button type="button" class="skip28" id="skip28" hidden>דילוג ←</button>
+<div aria-hidden="true" class="split28"><div class="wingL"><svg viewBox="0 0 150 180"><defs><linearGradient id="ribbon28"><stop stop-color="#b3977e"/><stop offset=".5" stop-color="#c9ae97"/><stop offset="1" stop-color="#a98b73"/></linearGradient></defs><path d="M97 10H133V168L115 151 97 168Z" fill="url(#ribbon28)"/><path d="M101 15V157L115 144 129 157V15" fill="none" stroke="#fff9" stroke-dasharray="2 3"/></svg></div><div class="wingR"><img src="./journal-rings.png" alt=""></div></div>
 <div class="bjScene">
 <div class="bjMonogram"><img width="160" style="height:auto" fetchpriority="high" src="./bj192.png" alt=""><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="none" stroke="#af9065" stroke-width=".6"/><path fill="#aa8559" d="M80 14Q81 22 88 23Q81 24 80 32Q79 24 72 23Q79 22 80 14Z"/></svg></div>
 <h1 dir="ltr">BRIDE JOURNAL</h1><div class="bjFrom" dir="ltr">BY BRIDEHOOD</div>
 <div id="bjOpening"><h2>ברוכים הבאים לקהילת BRIDEHOOD</h2><p>כאן מתכננים יחד את החתונה שלכם.<br>מהרשימה הראשונה ועד הרגע מתחת לחופה.</p><p id="bjStatus" role="status">פותחים את היומן שלכם…</p><button id="bjRetry" hidden type="button" onclick="location.reload()">ניסיון נוסף</button></div>
-<div id="bjSetup" hidden><h2>היומן שלכם, במרחק לחיצה</h2><p>הוסיפו את האפליקציה החינמית של קהילת BRIDEHOOD למסך הבית.</p><ol id="bjSteps"></ol>
+<div id="bjSetup" hidden><h2>היומן שלכם, במרחק לחיצה</h2><p>הוסיפו את האפליקציה החינמית של קהילת BRIDEHOOD למסך הבית.</p><div class="demo28" aria-hidden="true" id="demo28"><img src="./bj192.png" alt="">Bride Journal
+<div class="tray28"><svg width="19" height="23" fill="none" stroke="#126ac0" stroke-width="1.6" viewBox="0 0 20 24"><path d="M6 9H2V22H18V9H14M10 15V2M5 7L10 2L15 7"/></svg></div>
+<div class="sheet28">שיתוף<b>הוספה למסך הבית ⊞</b></div>
+<div class="last28"><strong>הוספה</strong><img src="./bj192.png" alt="">Bride Journal</div>
+<svg class="touch28" viewBox="0 0 44 56"><path d="M15 31V6Q19-1 23 6V21Q28 16 30 23Q35 19 37 26Q43 24 42 32L39 46Q36 54 26 54Q17 54 12 45L2 30Q0 23 7 25Z" fill="#f2d4bd" stroke="#694939" stroke-width="1.5"/><rect x="17" y="5" width="4" height="7" rx="2" fill="#fff7f0"/></svg></div>
+<ol id="bjSteps"></ol>
 <button hidden class="primary27" id="bjNative" type="button">התקנה במכשיר</button>
 <button type="button" id="bjCopy">העתקת קישור ההתקנה</button><br><button type="button" id="bjContinue">כניסה ליומן ←</button></div>
 </div></section>
@@ -516,11 +599,37 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 (()=>{
 const $=id=>document.getElementById(id),url=new URL(location.href),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(navigator.userAgent)
 let setup=url.searchParams.get('install')==='1'&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches,ready=false
-const steps=ios?['פתחו את הקישור ב־Safari ולחצו על שיתוף.','בחרו ״הוספה למסך הבית״. אם האפשרות חסרה, חפשו אותה ב״עריכת פעולות״.','הפעילו ״פתיחה כיישום אינטרנט״ אם היא מופיעה, ולחצו על ״הוספה״.']:android?['פתחו את הקישור ב־Chrome.','לחצו על כפתור ההתקנה אם הוא מופיע, או פתחו את תפריט שלוש הנקודות.','בחרו ״הוספה למסך הבית״ או ״התקנת אפליקציה״ ואשרו.']:['פתחו את הקישור בטלפון ב־Safari או ב־Chrome.','בתפריט השיתוף או הדפדפן בחרו ״הוספה למסך הבית״.']
+$('demo28').hidden=android
+const steps=ios?['פתחו את הקישור ב־Safari ולחצו על שיתוף.','בחרו ״הוספה למסך הבית״. אם האפשרות חסרה, חפשו אותה ב״עריכת פעולות״.','הפעילו ״פתיחה כיישום אינטרנט״ אם היא מופיעה, ולחצו על ״הוספה״.']:android?['פתחו את הקישור ב־Chrome.','לחצו על ״התקנה במכשיר״ אם הכפתור מופיע. אחרת פתחו את תפריט ⋮.','בחרו ״הוספה למסך הבית״ או ״התקנה ויצירת קיצור דרך״ ואז ״התקנה״ ואשרו.']:['פתחו את הקישור בטלפון ב־Safari או ב־Chrome.','בתפריט השיתוף או הדפדפן בחרו ״הוספה למסך הבית״.']
 if(/Instagram|FBAN|FBAV/.test(navigator.userAgent))steps.unshift('לחצו על שלוש הנקודות ובחרו פתיחה בדפדפן חיצוני.')
 $('bjSteps').innerHTML=steps.map(t=>'<li>'+t+'</li>').join('')
-function show(){ $('bjOpening').hidden=setup;$('bjSetup').hidden=!setup;$('bjStage').hidden=ready&&!setup }
-let timer27;window.bjDone=()=>{clearTimeout(timer27);ready=true;show()}
+const stage=$('bjStage'),skip=$('skip28'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+let first=!reduce,playing=false,closing=false,ended=false,startTime=0,hold,stop
+try{first=first&&!localStorage.getItem('bjIntro28')}catch{}
+function finish28(){
+ clearTimeout(hold);clearTimeout(stop)
+ playing=false;closing=false;ended=true;first=false
+ stage.classList.remove('reveal28')
+ stage.hidden=ready&&!setup
+ skip.hidden=true
+ try{localStorage.setItem('bjIntro28','yes')}catch{}
+}
+function show(){
+ $('bjOpening').hidden=setup;$('bjSetup').hidden=!setup;stage.classList.toggle('setting28',setup)
+ if(setup){skip.hidden=true;stage.hidden=false;return}
+ if(!first||ended){stage.hidden=ready;skip.hidden=true;return}
+ if(!playing){startTime=performance.now();playing=true;skip.hidden=false}
+ if(!ready||closing)return
+ clearTimeout(hold)
+ hold=setTimeout(()=>{
+ if(!ready||ended)return
+ closing=true;stage.classList.add('reveal28')
+ stop=setTimeout(finish28,1550)
+ },Math.max(0,2450-performance.now()+startTime))
+}
+skip.onclick=finish28
+
+let timer27;const firstRegistration28=first;window.bjNew28=()=>firstRegistration28;window.bjDone=()=>{clearTimeout(timer27);ready=true;show()}
 window.bjLoading=()=>{ready=false;show();wait27()}
 $('bjContinue').onclick=()=>{setup=false;url.searchParams.delete('install');history.replaceState(null,'',url.href);show()}
 $('bjCopy').onclick=async()=>{let link=new URL('./?install=1',location.href).href;try{await navigator.clipboard.writeText(link);$('bjCopy').textContent='הקישור הועתק ✓'}catch{prompt('העתיקו את הקישור',link)}}
@@ -542,47 +651,45 @@ show()
 <!-- Auth Screen -->
 <div id="authScreen" class="overlay-screen">
   <div class="inner">
-<div class="bjLogin27"><img src="./bj192.png" alt=""><strong>BRIDE JOURNAL</strong><div class="bjFrom">BY BRIDEHOOD</div><p>היומן החינמי של קהילת BRIDEHOOD לזוגות שמתכננים חתונה</p></div>
-    <p class="small">הזדהות באמצעות Google Firebase לצורך הפעלת החשבון. בהרשמה חדשה נדרש אישור <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>.</p>
-    <label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכים/ה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
-    <!-- Login Card -->
-    <div class="bj-install" hidden style="margin:10px auto;text-align:center"><button type="button" aria-expanded="false" style="font:inherit;color:#634537;background:#faf7f2;border:1px solid #ddd3c7;border-radius:22px;padding:8px 16px">הוספה למסך הבית</button><p hidden style="font-size:15px;line-height:1.5"></p></div><div id="loginCard" class="card plain" style="text-align:right;margin-bottom:12px">
-      <p style="font-size:12px;font-weight:700;margin:0 0 6px">התחברות לחשבון קיים</p><p class="bj-auth-explain">כבר יצרתם חשבון? השתמשו באימייל ובסיסמה של ההרשמה.</p>
-      <input type="email" id="authEmail" placeholder="אימייל" style="margin-bottom:6px;direction:ltr;text-align:right">
-      <input type="password" id="authPassword" placeholder="סיסמה" style="margin-bottom:8px;direction:ltr;text-align:right">
+<div class="bjLogin27"><img src="./bj192.png" alt=""><strong>BRIDE JOURNAL</strong><div class="bjFrom">BY BRIDEHOOD</div><p>מתכננים את החתונה שלכם יחד</p></div>
+<div id="loginCard" class="card plain" style="text-align:right;margin-bottom:12px">
+      <h2 class="bj-auth-heading">כניסה ליומן</h2>
+      <input type="email" id="authEmail" autocomplete="email" aria-label="אימייל" placeholder="אימייל" style="margin-bottom:6px;direction:ltr;text-align:right">
+      <input type="password" id="authPassword" autocomplete="current-password" aria-label="סיסמה" placeholder="סיסמה" style="margin-bottom:8px;direction:ltr;text-align:right">
       
       <div class="row" style="margin-bottom:8px">
-        <button class="primary" id="btnEmailLogin" style="flex:1">כניסה למערכת</button>
-        <button class="secondary" id="switchToSignup" style="flex:1">אין לי חשבון — הרשמה</button>
+        <button class="primary" id="btnEmailLogin" style="flex:1">כניסה</button>
+        <button class="secondary" id="switchToSignup" style="flex:1">להרשמה חינם</button>
       </div>
 
-      <button type="button" class="bj-auth-recover" id="btnForgotPassword">שכחתם סיסמה? קבלו קישור לאיפוס במייל</button><p id="loginAuthStatus" class="bj-auth-status" aria-live="polite" role="status" hidden></p><button class="secondary" id="btnGoogleAuth">
-        <svg width="14" height="14" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-        התחברות מהירה עם Google
-      </button>
+      <button type="button" class="bj-auth-recover" id="btnForgotPassword">שכחתם סיסמה?</button><p id="loginAuthStatus" class="bj-auth-status" aria-live="polite" role="status" hidden></p>
     </div>
 
     <!-- Signup Card (Initially hidden) -->
     <div id="signupCard" class="card plain" style="text-align:right;margin-bottom:12px;display:none">
-      <h2 class="bj-auth-heading">יצירת חשבון חדש</h2><p class="bj-auth-explain">1. הזינו אימייל ובחרו סיסמה. 2. לחצו על ״יצירת חשבון״. 3. השלימו פרטי זוג ואשרו תנאים. <b>אין צורך לחכות לאישור במייל.</b></p>
-      <input type="email" id="signupEmail" placeholder="אימייל" style="margin-bottom:6px;direction:ltr;text-align:right">
-      <input type="password" id="signupPassword" autocomplete="new-password" placeholder="בחרו סיסמה (לפחות 6 תווים)" style="margin-bottom:6px;direction:ltr;text-align:right"><input type="password" id="signupPasswordConfirm" autocomplete="new-password" placeholder="הקלידו שוב את הסיסמה" style="margin-bottom:8px;direction:ltr;text-align:right">
+      <h2 class="bj-auth-heading">הרשמה חינם</h2>
+      <input type="email" id="signupEmail" autocomplete="email" aria-label="אימייל להרשמה" placeholder="אימייל" style="margin-bottom:6px;direction:ltr;text-align:right">
+      <input type="password" id="signupPassword" aria-label="סיסמה חדשה, לפחות 6 תווים" autocomplete="new-password" placeholder="סיסמה · לפחות 6 תווים" style="margin-bottom:6px;direction:ltr;text-align:right"><input type="password" id="signupPasswordConfirm" aria-label="אימות סיסמה" autocomplete="new-password" placeholder="הקלידו שוב את הסיסמה" style="margin-bottom:8px;direction:ltr;text-align:right">
       
       <div class="row" style="margin-bottom:8px">
         <button class="primary" id="btnEmailSignup" style="flex:1">יצירת חשבון</button>
-        <button class="secondary" id="switchToLogin" style="flex:1">כבר נרשמתי — התחברות</button>
+        <button class="secondary" id="switchToLogin" style="flex:1">יש לי חשבון</button>
       </div><p id="signupAuthStatus" class="bj-auth-status" aria-live="polite" role="status" hidden></p>
     </div>
 
-    <a href="https://www.tiktok.com/@bride_journal" target="_blank" rel="noopener noreferrer" class="tiktok-link">
-      🎵 עקבו אחרי ב-TikTok לקבלת טיפים
-    </a>
+<button class="secondary" id="btnGoogleAuth">
+        <svg width="14" height="14" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+        המשך עם Google
+      </button><a class="wa28" href="https://chat.whatsapp.com/BuVp95z2G9oG1slsQ1MOa0" target="_blank" rel="noopener noreferrer">לקבוצת העדכונים בוואטסאפ ←</a>    <p class="small">הכניסה באמצעות Firebase · <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>.</p>
+    <label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אישור לעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר זה. רשות, ניתן לבטל במדריך.</label>
+    
+    <div class="bj-install" hidden style="margin:10px auto;text-align:center"><button type="button" aria-expanded="false" style="font:inherit;color:#634537;background:#faf7f2;border:1px solid #ddd3c7;border-radius:22px;padding:8px 16px">הוספה למסך הבית</button><p hidden style="font-size:15px;line-height:1.5"></p></div>
   </div>
 </div>
 
 
 <!-- Guide Modal -->
-<dialog id="guideModal" aria-labelledby="guideTitle"><form method="dialog"><header class="between"><h2 id="guideTitle">המדריך ליומן</h2><button aria-label="סגירת המדריך">✕</button></header><div class="bj-install" hidden style="margin:10px auto;text-align:center"><button type="button" aria-expanded="false" style="font:inherit;color:#634537;background:#faf7f2;border:1px solid #ddd3c7;border-radius:22px;padding:8px 16px">הוספה למסך הבית</button><p hidden style="font-size:15px;line-height:1.5"></p></div><label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכים/ה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
+<dialog id="guideModal" aria-labelledby="guideTitle"><form method="dialog"><header class="between"><h2 id="guideTitle">המדריך ליומן</h2><button aria-label="סגירת המדריך">✕</button></header><div class="bj-install" hidden style="margin:10px auto;text-align:center"><button type="button" aria-expanded="false" style="font:inherit;color:#634537;background:#faf7f2;border:1px solid #ddd3c7;border-radius:22px;padding:8px 16px">הוספה למסך הבית</button><p hidden style="font-size:15px;line-height:1.5"></p></div><label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אישור לעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר זה. רשות, ניתן לבטל במדריך.</label>
     <details data-guide="home"><summary>בית</summary><p>לחצו על שמות הזוג כדי לערוך אותם. שינוי תאריך החתונה כאן מעדכן את הספירה לאחור ואת התאריכים במסך המשימות. הפלוס במרכז הסרגל מחזיר לכאן מכל מסך.</p></details>
 <details data-guide="tasks"><summary>משימות</summary><p>המשימות מסודרות לפי חודשים. סמנו משימה שהושלמה כדי לעדכן את הפס הירוק, או הפעילו „רק משימות שנותרו”. לחצו על שם משימה כדי לערוך, למחוק או להוסיף משימה לאותו חודש.</p></details>
 <details data-guide="budget"><summary>ניהול תקציב</summary><p>הזינו הכנסות צפויות ופתחו שורת הוצאה כדי לעדכן שם, עלות או מקדמה. סכומי הקטגוריות והיתרה מתעדכנים עם ההקלדה.</p></details>
@@ -602,18 +709,9 @@ show()
     <div class="welcome-heading">
       <span class="welcome-eyebrow">BRIDE JOURNAL · מתחילים יחד</span>
       <h1>מזל טוב!</h1>
-      <p>מתכננים חתונה? נעשה סדר יחד, צעד אחר צעד.</p><p class="bj-auth-final">החשבון כבר נוצר. זה השלב האחרון: מלאו פרטים, אשרו את התנאים ותוכלו להיכנס ליומן. אין צורך להירשם שוב.</p>
-    </div>
-
-    <div class="welcome-intro">
-      <div class="welcome-intro-copy">
-        <strong>היי, אני מתת <span>· מלווה אתכם עד החופה</span></strong>
-        <p>אני כאן לעזור לכם לאורך הדרך, וגם לענות על שאלות בקבוצת הוואטסאפ.</p>
-      </div>
-    </div>
-
+      <p class="bj-auth-final">החשבון נוצר! נשאר למלא פרטים ולאשר את התנאים.</p></div>
     <div class="welcome-form-panel">
-      <h2>קצת עליכם <span>כדי שהיומן יהיה אישי</span></h2>
+      <h2>קצת עליכם</h2>
       <div class="pair-options" role="group" aria-label="הרכב הזוג">
         <button type="button" aria-pressed="false" data-pair="mixed">חתן וכלה</button>
         <button type="button" aria-pressed="false" data-pair="brides">כלה וכלה</button>
@@ -627,8 +725,8 @@ show()
       </div>
     </div>
 
-    <label class="consent"><input type="checkbox" id="acceptPolicy"><span> קראתי ואני מאשר/ת את <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>. אני מסכים/ה שיישמר אצל מתת מוצאלי עותק משמות בני הזוג, מספר הטלפון וכתובת הדוא״ל שאמסור בטופס (אם אמסור), בצירוף מזהה החשבון ומועד ההרשמה, לתיעוד פנימי בלבד. פרטי ההרשמה לא יימסרו לספקי חתונה לשיווק מטעמם.</span></label><p role="status" id="policyStatus"></p><label class="consent"><input type="checkbox" id="communityUpdates"><span> אני רוצה לקבל עדכונים קהילתיים והמלצות לתכנון החתונה שלי <span aria-hidden="true">♡</span><small>רשות. העדכונים בדוא״ל ממתת מוצאלי, ויכולים לכלול הזמנות לקהילות והצעות לשירותים שלה. אפשר להסיר את עצמכם בכל עת.</small></span></label><p class="welcome-privacy">שמות ופרטי קשר נשמרים גם אצל מתת מוצאלי לתיעוד פנימי של ההרשמה. * שדה חובה</p>
-    <label class="consent"><input type="checkbox" autocomplete="off" class="bj-analytics"><span>אני מסכים/ה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</span></label>
+    <label class="consent"><input type="checkbox" id="acceptPolicy"><span> קראתי ואני מאשר/ת את <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>. אני מסכים/ה שיישמר אצל מתת מוצאלי עותק משמות בני הזוג, מספר הטלפון וכתובת הדוא״ל שאמסור בטופס (אם אמסור), בצירוף מזהה החשבון ומועד ההרשמה, לתיעוד פנימי בלבד. פרטי ההרשמה לא יימסרו לספקי חתונה לשיווק מטעמם.</span></label><p role="status" id="policyStatus"></p><label class="consent"><input type="checkbox" id="communityUpdates"><span> אשמח לעדכונים ולהמלצות מהקהילה <span aria-hidden="true">♡</span><small>רשות. העדכונים בדוא״ל ממתת מוצאלי, ויכולים לכלול הזמנות לקהילות והצעות לשירותים שלה. אפשר להסיר את עצמכם בכל עת.</small></span></label><p class="welcome-privacy">* שדה חובה</p>
+    <label class="consent"><input type="checkbox" autocomplete="off" class="bj-analytics"><span>אישור לעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר זה. רשות, ניתן לבטל במדריך.</span></label>
     <button class="primary welcome-cta" data-act="welcome-start">להתחיל בתכנון</button>
   </div>
 </div>
@@ -2313,20 +2411,20 @@ function renderAlcohol(){
   var html = '<h2 class="pagetitle">מחשבון אלכוהול</h2><p class="pagesub">חישוב כמויות מומלצות לבקבוקים ותקציב בר</p>';
   
   html += '<div class="card green" style="text-align:right">'
-    + '<p style="font-size:13px;font-weight:800;color:#085041;margin:0 0 6px">תוצאות והמלצת כמויות:</p>'
+    + '<p style="font-size:13px;font-weight:800;color:#49301e;margin:0 0 6px">תוצאות והמלצת כמויות:</p>'
     + '<div id="alcResultsContainer">'+calc.resultsHtml+'</div>'
-    + '<div style="border-top:1px dashed #BBE8D7;margin-top:8px;padding-top:6px" class="between">'
-      + '<span style="font-size:12px;font-weight:800;color:#085041">סה"כ בקבוקים לרכישה:</span>'
-      + '<span style="font-size:13px;font-weight:800;color:#085041" id="alcTotalBottlesSpan">'+calc.totalBottles+' יחידות</span>'
+    + '<div style="border-top:1px dashed #d6c7b4;margin-top:8px;padding-top:6px" class="between">'
+      + '<span style="font-size:14px;font-weight:800;color:#49301e">סה"כ בקבוקים לרכישה:</span>'
+      + '<span style="font-size:13px;font-weight:800;color:#49301e" id="alcTotalBottlesSpan">'+calc.totalBottles+' יחידות</span>'
     + '</div>'
     + '<div style="margin-top:4px" class="between">'
-      + '<span style="font-size:12px;font-weight:800;color:#085041">סה"כ עלות אלכוהול לרכישה:</span>'
-      + '<span style="font-size:14px;font-weight:800;color:#085041" id="alcTotalCostSpan">'+ils(calc.totalCost)+'</span>'
+      + '<span style="font-size:14px;font-weight:800;color:#49301e">סה"כ עלות אלכוהול לרכישה:</span>'
+      + '<span style="font-size:14px;font-weight:800;color:#49301e" id="alcTotalCostSpan">'+ils(calc.totalCost)+'</span>'
     + '</div>'
   + '</div>';
 
   html += '<div class="card plain">'
-    + '<p style="font-size:12px;font-weight:800;color:var(--rose-900);margin:0 0 6px">נתוני האירוע שלך</p>'
+    + '<p style="font-size:14px;font-weight:800;color:var(--rose-900);margin:0 0 6px">נתוני האירוע שלך</p>'
     + '<div class="grid2" style="margin-bottom:6px">'
       + '<div><label class="small muted">כמות מוזמנים</label><input type="number" data-act="alc-field" data-field="guests" value="'+esc(a.guests)+'"></div>'
       + '<div><label class="small muted">אחוז שותים (%)</label><input type="number" data-act="alc-field" data-field="drinkersPct" value="'+esc(a.drinkersPct)+'"></div>'
@@ -2359,7 +2457,7 @@ function renderAlcohol(){
 
 
   html += '<div class="card plain">'
-    + '<p style="font-size:12px;font-weight:800;color:var(--rose-900);margin:0 0 6px">תוספות מיוחדות (קרח יבש, משקאות אנרגיה, גומי וכו\')</p>'
+    + '<p style="font-size:14px;font-weight:800;color:var(--rose-900);margin:0 0 6px">תוספות מיוחדות (קרח יבש, משקאות אנרגיה, גומי וכו\')</p>'
     + '<div><label class="small muted">עלות תוספות משוערת</label><input type="number" data-act="alc-field" data-field="extrasCost" value="'+esc(a.extrasCost)+'"></div>'
   + '</div>';
 
@@ -2475,8 +2573,8 @@ function mountParty(host,uid,date){
  const style=`<style>
  :host{display:block;color:#482f2c;font:16px/1.45 Assistant,Arial,sans-serif;direction:rtl;padding-bottom:90px}
  *{box-sizing:border-box}section,details,article{background:#fffcf9;padding:15px;border-radius:19px;border:1px solid #ebded6;margin:12px 0;scroll-margin:85px}article{background:white}h2,h3,p{margin:4px 0 9px}h2{font-size:23px}h3{font-size:19px}small{display:block;color:#745950;font-size:14px}summary{cursor:pointer;font-weight:650;padding:4px 0}
- button,a,input,select,textarea{font:inherit;color:inherit;background:white;min-height:44px;border:1px solid #decec6;border-radius:13px;padding:9px 11px;min-width:0;max-width:100%}button,a{cursor:pointer;text-decoration:none;display:inline-block}button.on,a{color:white;background:#742f42;border-color:#742f42}label{display:block;margin:6px 0}input,textarea,select{display:block;width:100%;margin-top:4px}input[type=checkbox]{display:inline;vertical-align:middle;min-height:0;width:18px;height:18px;accent-color:#742f42;margin-inline-end:6px}
- .flex{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid label{font-size:15px}.grid input{font-size:16px}#hero{background:linear-gradient(120deg,#f1d6d6,#fcf2e8);position:relative;overflow:hidden;padding:19px}#hero svg{position:absolute;width:30%;left:0;top:0;color:#8b4654}#hero p{max-width:72%}progress{width:100%;accent-color:#742f42;height:7px}.red,.amber,.green{padding:8px;border-radius:9px;margin:8px 0}.red{background:#ffe8e7;color:#a21f23}.green{background:#ebf3e9;color:#315b38}.amber{background:#fff1d4;color:#855006}article:has(.red){border-color:#da827c}#share{background:#fff3f1}#checks label{padding:7px 0;border-bottom:1px solid #eee}#checks label:has(:checked){text-decoration:line-through;color:#856561}button:focus-visible{outline:3px solid #995c4b}#notice{white-space:pre-line}#catalog article{padding:10px} [hidden]{display:none!important}
+ button,a,input,select,textarea{font:inherit;color:inherit;background:white;min-height:44px;border:1px solid #decec6;border-radius:13px;padding:9px 11px;min-width:0;max-width:100%}button,a{cursor:pointer;text-decoration:none;display:inline-block}button.on,a{color:white;background:#503324;border-color:#503324}label{display:block;margin:6px 0}input,textarea,select{display:block;width:100%;margin-top:4px}input[type=checkbox]{display:inline;vertical-align:middle;min-height:0;width:18px;height:18px;accent-color:#503324;margin-inline-end:6px}
+ .flex{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid label{font-size:15px}.grid input{font-size:16px}#hero{background:linear-gradient(120deg,#f1d6d6,#fcf2e8);position:relative;overflow:hidden;padding:19px}#hero svg{position:absolute;width:30%;left:0;top:0;color:#8b4654}#hero p{max-width:72%}progress{width:100%;accent-color:#503324;height:7px}.red,.amber,.green{padding:8px;border-radius:9px;margin:8px 0}.red{background:#ffe8e7;color:#a21f23}.green{background:#ebf3e9;color:#315b38}.amber{background:#fff1d4;color:#855006}article:has(.red){border-color:#da827c}#share{background:#fff3f1}#checks label{padding:7px 0;border-bottom:1px solid #eee}#checks label:has(:checked){text-decoration:line-through;color:#856561}button:focus-visible{outline:3px solid #995c4b}#notice{white-space:pre-line}#catalog article{padding:10px} [hidden]{display:none!important}
  </style>`;
  function config(){return '<div class="grid">'+num('כמה כולל הכלה?','n',s.n,3)+num('תקציב לאחת ₪','cap',s.cap)+select('משך','time','ערב|יום שלם|לילה|שני לילות',s.time)+select('עונה','season','כל העונות|קיץ|חורף|מעבר',s.season)+'</div>'+select('השתתפות הכלה','pay','לא משלמת|כמו כולן|סכום קבוע',s.pay)+(s.pay===2?num('כמה הכלה שמה בסך הכול? ₪','bride',s.bride):'')}
  function question(){
@@ -2924,7 +3022,7 @@ function renderVenueCalculatorBox(){
     truePrice = Math.round(bPrice + perPersonTotal + (fixedTotals / g));
   }
 
-  var html = '<p class="sectionlabel">מחשבון מחיר מנה אמיתי (אישי)</p>'
+  var html = '<p class="sectionlabel">כמה באמת עולה מנה?</p>'
     + '<div class="card rose-accent" style="padding:12px;margin-bottom:12px">'
       + '<p class="small" style="color:var(--rose-900);font-weight:700;margin:0 0 8px;line-height:1.4">הוסיפו את כל העלויות הנלווות של האולם ותדעו כמה באמת עולה לכם כל מנה.</p>'
       + '<div class="grid2" style="margin-bottom:6px">'
@@ -3155,7 +3253,7 @@ async function enterJournal(user){
 }
 firebase.auth().onAuthStateChanged(async function(user){
   if(activeSessionUid && activeSessionUid!==user?.uid){location.reload();return;}
-  if(!user){window.bjDone();byId("shell").style.display="none";byId("authScreen").style.display="flex";return;}
+  if(!user){if(window.bjNew28())bjSwitchAuth("signup","authEmail");window.bjDone();byId("shell").style.display="none";byId("authScreen").style.display="flex";return;}
   window.bjLoading();activeSessionUid=user.uid;currentUser=user;
   await storageReady;
   byId("authScreen").style.display="none";
