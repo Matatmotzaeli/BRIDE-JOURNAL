@@ -8,16 +8,16 @@
     <link rel="icon" type="image/png" href="./bj192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preload" as="image" href="./bj192.png"><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
 
 <!-- Canvas Confetti Library -->
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" integrity="sha384-HAH79XdRvHr6axVGh4xQWVCp14kcd32bNk4Xu0sHDHtFQ42n6BAM8ykvB47dGz6D" crossorigin="anonymous"></script>
+
 
 <!-- Firebase SDKs -->
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js" integrity="sha384-4gq9w/AGf72FXdNQ3Kn3EqWP7633NbCMjpYHt8YCZyXf23o2opcuAr4cif41tLrC" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js" integrity="sha384-xtdq4MQqPj1dB5DQsuw9O7dh4kHhMP/Wp5u8O1jiaWiou13ZfJIgiccjtVK2pBhL" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js" integrity="sha384-Qgqc/HETq5lqJnRDqWnV1AZGw3pgMYNUVaqLLN1W/55XuWK94epwbCQrOvdoh1Zo" crossorigin="anonymous"></script>
+
+
+
 
 
 
@@ -470,6 +470,68 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 <meta name="theme-color" content="#634537"><meta name="apple-mobile-web-app-title" content="Bride Journal"><meta name="apple-mobile-web-app-capable" content="yes">
 <script defer src="./install.js"></script></head>
 <body>
+<style>
+#bjStage{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 52% 42%,#fffefb 2%,#f3f1e9 70%,#eae6da);color:#422919;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:auto;text-align:center;padding:24px 22px;isolation:isolate;font:16px/1.45 Assistant,Arial,sans-serif}
+#bjStage[hidden],#bjStage [hidden]{display:none!important}
+#bjStage:before,#bjStage:after{content:"";position:absolute;inset:8% -46%;border:1px solid #b59d7738;border-radius:50%;transform:rotate(33deg);z-index:-1;pointer-events:none;animation:bjArc 9s alternate infinite ease-in-out}
+#bjStage:after{transform:rotate(-40deg);animation-direction:alternate-reverse;inset:5% -52%}
+.bjScene{margin:auto;max-width:370px;width:100%;padding:12px 0;animation:bjIn .45s ease-out}
+.bjMonogram{position:relative;margin:auto;width:clamp(100px,21vh,176px);aspect-ratio:1;display:grid;place-items:center}
+.bjMonogram img{width:91%;mix-blend-mode:multiply;animation:bjFloat 3.2s ease-in-out infinite;mask-image:radial-gradient(ellipse,#000 56%,transparent 72%)}
+.bjMonogram svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bjMonogram circle{stroke-dasharray:328 32;transform-origin:center;animation:bjRound 12s linear infinite}
+.bjMonogram path{transform-origin:80px 23px;animation:bjGlint 2.4s ease-in-out infinite}
+.bjScene h1{font:normal clamp(27px,8vw,37px)/1.2 Georgia,serif;letter-spacing:.035em;color:#432916;margin:22px 0 7px}
+.bjFrom{font:12px Georgia,serif;letter-spacing:.17em;color:#755943}
+.bjScene h2{font:bold 21px/1.35 Assistant,Arial;margin:25px 0 9px;color:inherit}
+.bjScene p{font:16px/1.55 Assistant,Arial;margin:0 auto;max-width:295px;color:#624d40}
+#bjStatus{margin-top:32px;font-size:14px}
+#bjStatus:before{content:"";display:block;width:76px;height:2px;background:linear-gradient(90deg,#e6dacb,#835b34,#e6dacb);margin:0 auto 15px;animation:bjGlint 1.5s ease-in-out infinite}
+#bjStage button{font:600 16px Assistant,Arial;color:inherit;cursor:pointer;background:transparent;border:none;padding:12px 16px}
+#bjStage button.primary27{background:#432916;color:white;border-radius:26px;display:block;margin:17px auto 5px;min-width:180px}
+#bjStage ol{text-align:right;padding-inline-start:24px;line-height:1.6;margin:16px auto;max-width:310px}
+#bjStage li{margin:6px 0}
+#authScreen{align-items:safe center;background:#f6f4ef}
+#authScreen .inner{margin:auto}
+.bjLogin27{color:#422919;text-align:center;margin:0 auto 13px}
+.bjLogin27 img{width:56px;display:block;margin:0 auto;mix-blend-mode:multiply}
+.bjLogin27 strong{display:block;font:24px Georgia,serif;letter-spacing:.045em}
+@keyframes bjArc{to{rotate:14deg}}
+@keyframes bjFloat{50%{transform:translateY(-4px)}}
+@keyframes bjRound{to{transform:rotate(360deg)}}
+@keyframes bjGlint{50%{opacity:.32}}
+@keyframes bjIn{from{transform:translateY(7px);opacity:.6}}
+@media(prefers-reduced-motion:reduce){#bjStage *,#bjStage:before,#bjStage:after,#bjStatus:before{animation:none!important}}
+</style>
+<section id="bjStage" dir="rtl" aria-label="BRIDE JOURNAL">
+<div class="bjScene">
+<div class="bjMonogram"><img width="160" style="height:auto" fetchpriority="high" src="./bj192.png" alt=""><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="none" stroke="#af9065" stroke-width=".6"/><path fill="#aa8559" d="M80 14Q81 22 88 23Q81 24 80 32Q79 24 72 23Q79 22 80 14Z"/></svg></div>
+<h1 dir="ltr">BRIDE JOURNAL</h1><div class="bjFrom" dir="ltr">BY BRIDEHOOD</div>
+<div id="bjOpening"><h2>ברוכים הבאים לקהילת BRIDEHOOD</h2><p>כאן מתכננים יחד את החתונה שלכם.<br>מהרשימה הראשונה ועד הרגע מתחת לחופה.</p><p id="bjStatus" role="status">פותחים את היומן שלכם…</p><button id="bjRetry" hidden type="button" onclick="location.reload()">ניסיון נוסף</button></div>
+<div id="bjSetup" hidden><h2>היומן שלכם, במרחק לחיצה</h2><p>הוסיפו את האפליקציה החינמית של קהילת BRIDEHOOD למסך הבית.</p><ol id="bjSteps"></ol>
+<button hidden class="primary27" id="bjNative" type="button">התקנה במכשיר</button>
+<button type="button" id="bjCopy">העתקת קישור ההתקנה</button><br><button type="button" id="bjContinue">כניסה ליומן ←</button></div>
+</div></section>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),url=new URL(location.href),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(navigator.userAgent)
+let setup=url.searchParams.get('install')==='1'&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches,ready=false
+const steps=ios?['פתחו את הקישור ב־Safari ולחצו על שיתוף.','בחרו ״הוספה למסך הבית״. אם האפשרות חסרה, חפשו אותה ב״עריכת פעולות״.','הפעילו ״פתיחה כיישום אינטרנט״ אם היא מופיעה, ולחצו על ״הוספה״.']:android?['פתחו את הקישור ב־Chrome.','לחצו על כפתור ההתקנה אם הוא מופיע, או פתחו את תפריט שלוש הנקודות.','בחרו ״הוספה למסך הבית״ או ״התקנת אפליקציה״ ואשרו.']:['פתחו את הקישור בטלפון ב־Safari או ב־Chrome.','בתפריט השיתוף או הדפדפן בחרו ״הוספה למסך הבית״.']
+if(/Instagram|FBAN|FBAV/.test(navigator.userAgent))steps.unshift('לחצו על שלוש הנקודות ובחרו פתיחה בדפדפן חיצוני.')
+$('bjSteps').innerHTML=steps.map(t=>'<li>'+t+'</li>').join('')
+function show(){ $('bjOpening').hidden=setup;$('bjSetup').hidden=!setup;$('bjStage').hidden=ready&&!setup }
+let timer27;window.bjDone=()=>{clearTimeout(timer27);ready=true;show()}
+window.bjLoading=()=>{ready=false;show();wait27()}
+$('bjContinue').onclick=()=>{setup=false;url.searchParams.delete('install');history.replaceState(null,'',url.href);show()}
+$('bjCopy').onclick=async()=>{let link=new URL('./?install=1',location.href).href;try{await navigator.clipboard.writeText(link);$('bjCopy').textContent='הקישור הועתק ✓'}catch{prompt('העתיקו את הקישור',link)}}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.bjPrompt=e;$('bjNative').hidden=false})
+$('bjNative').onclick=async()=>{const event=window.bjPrompt;if(!event)return;window.bjPrompt=null;$('bjNative').hidden=true;try{await event.prompt()}catch{}}
+window.addEventListener('appinstalled',()=>$('bjContinue').click())
+function wait27(){clearTimeout(timer27);$("bjRetry").hidden=true;$("bjStatus").textContent="פותחים את היומן שלכם…";timer27=setTimeout(()=>{if(!ready){$('bjStatus').textContent='הטעינה מתארכת. בדקו את החיבור לאינטרנט.';$('bjRetry').hidden=false}},10000)}wait27()
+show()
+})()
+</script>
+
 
 <!-- Undo Toast Container -->
 <div id="undoToast" style="display:none">
@@ -480,10 +542,7 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
 <!-- Auth Screen -->
 <div id="authScreen" class="overlay-screen">
   <div class="inner">
-    <p style="font-size:28px;font-weight:800;color:var(--rose-900);margin:0">BRIDE_JOURNAL</p>
-    <p style="font-size:11px;color:var(--rose-600);font-weight:800;margin:0 0 14px">BY MATAT</p>
-    <p style="font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 16px">המקום האישי שלכם לניהול ותכנון החתונה בראש שקט. התחברו כדי לשמור את המידע באופן מאובטח.</p>
-    
+<div class="bjLogin27"><img src="./bj192.png" alt=""><strong>BRIDE JOURNAL</strong><div class="bjFrom">BY BRIDEHOOD</div><p>היומן החינמי של קהילת BRIDEHOOD לזוגות שמתכננים חתונה</p></div>
     <p class="small">הזדהות באמצעות Google Firebase לצורך הפעלת החשבון. בהרשמה חדשה נדרש אישור <a href="./privacy-2026-11-26.html" target="_blank" rel="noopener noreferrer">תנאי השימוש ומדיניות הפרטיות</a>.</p>
     <label class="small" style="line-height:1.5"><input type="checkbox" autocomplete="off" class="bj-analytics" style="width:auto;margin:4px"> אני מסכים/ה לשימוש בעוגיות Google Analytics למדידת מקור ההגעה והשימוש בכלים במכשיר הזה. לבחירה בלבד, אפשר לבטל במדריך (?).</label>
     <!-- Login Card -->
@@ -613,11 +672,20 @@ body #main #bjq-root .bjq-step,body #main #bjq-root .bjq-form>*{min-width:0}
   </nav>
 </div>
 
-<script src="./quote-checker.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js" integrity="sha384-4gq9w/AGf72FXdNQ3Kn3EqWP7633NbCMjpYHt8YCZyXf23o2opcuAr4cif41tLrC" crossorigin="anonymous"></script><script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js" integrity="sha384-xtdq4MQqPj1dB5DQsuw9O7dh4kHhMP/Wp5u8O1jiaWiou13ZfJIgiccjtVK2pBhL" crossorigin="anonymous"></script><script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js" integrity="sha384-Qgqc/HETq5lqJnRDqWnV1AZGw3pgMYNUVaqLLN1W/55XuWK94epwbCQrOvdoh1Zo" crossorigin="anonymous"></script><script defer src="./quote-checker.js"></script>
 <script>
-(function(){
-
-
+document.addEventListener("DOMContentLoaded",function(){
+const assets27={"excel": ["https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js", "sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT"], "party": ["https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js", "sha384-HAH79XdRvHr6axVGh4xQWVCp14kcd32bNk4Xu0sHDHtFQ42n6BAM8ykvB47dGz6D"]};
+const extra27={};
+function lib27(name){
+ if(extra27[name])return extra27[name]
+ return extra27[name]=new Promise((resolve,reject)=>{
+ const t=document.createElement('script')
+ const [link,hash]=assets27[name];t.src=link;t.integrity=hash;t.crossOrigin='anonymous'
+ t.onload=resolve;t.onerror=()=>{delete extra27[name];reject(Error(name))}
+ document.head.append(t)
+ })
+}
 const firebaseConfig = {
   apiKey: "AIzaSyAppiXGXUpsX8c1ql0WfA3rGlRxggFiz9c",
   authDomain: "bride-journal.firebaseapp.com",
@@ -1868,11 +1936,30 @@ function scheduleSave(key, getter, delay){
 }
 
 async function loadAll(){
-  await bjLoadEditorial();
-  state.profile = await getOrDefault("profile", {name:"", weddingDate:"", email:"", phone:"", brideName:"", groomName:""});
-  state.meta = await getOrDefault("meta", {seenWelcome:false, onbDone:[false,false,false,false]});
+  var alcDef = { guests:300, drinkersPct:75, vodka:6, vodkaPrice:90, venue_vodka:false, whiskey:8, whiskeyPrice:120, venue_whiskey:false, arak:8, arakPrice:70, venue_arak:false, wine:4, winePrice:40, venue_wine:false, cava:4, cavaPrice:30, venue_cava:false, beer:1, beerPrice:10, venue_beer:false, extrasCost:500 };
+  var vcDef = { basePrice:"", guests:"", sound:"", design:"", extrasPerPerson:"", tipsPerPerson:"" };
+  const loadingUid=currentUser.uid;
+  const loaded={};
+  await Promise.all([bjLoadEditorial(),
+getOrDefault("profile", {name:"", weddingDate:"", email:"", phone:"", brideName:"", groomName:""}).then(v=>loaded.profile=v),
+getOrDefault("meta", {seenWelcome:false, onbDone:[false,false,false,false]}).then(v=>loaded.meta=v),
+getOrDefault("tasks", null).then(v=>loaded.tasks=v),
+getOrDefault("budget", null).then(v=>loaded.budget=v),
+getOrDefault("vendors", []).then(v=>loaded.vendors=v),
+getOrDefault("guests", []).then(v=>loaded.guests=v),
+getOrDefault("equipment", null).then(v=>loaded.equipment=v),
+getOrDefault("venue", {dates:[], list:[]}).then(v=>loaded.venue=v),
+getOrDefault("venueDB", null).then(v=>loaded.venueDB=v),
+getOrDefault("inspiration", []).then(v=>loaded.inspiration=v),
+getOrDefault("coupleInfo", {bride:"", groom:"", email:"", phone:""}).then(v=>loaded.coupleInfo=v),
+getOrDefault("alcohol", alcDef).then(v=>loaded.alcohol=v),
+getOrDefault("venueCalc", vcDef).then(v=>loaded.venueCalc=v)]);
+ if(firebase.auth().currentUser?.uid!==loadingUid)return;
+
+  state.profile = loaded.profile;
+  state.meta = loaded.meta;
   
-  var tData = await getOrDefault("tasks", null);
+  var tData = loaded.tasks;
   state.tasks = (tData && tData.length > 0) ? tData : pairRows(seedTasks(),"t");
   // Preview only: explicit task for the venue selection phase.
   if (!state.meta.venuePhaseTaskInitialized) {
@@ -1892,14 +1979,14 @@ async function loadAll(){
   if(venuePhaseTask && venuePhaseTask.phaseKey !== "venue-booked"){venuePhaseTask.phaseKey="venue-booked";phaseTagsChanged=true;}
   if(phaseTagsChanged) saveTasks();
 
-  var budget = await getOrDefault("budget", null);
+  var budget = loaded.budget;
   if(budget && budget.cats){ state.budgetCats = budget.cats; state.income = budget.income; }
   else { state.budgetCats = seedBudget(); }
 
-  state.vendors = await getOrDefault("vendors", []);
-  state.guests = await getOrDefault("guests", []);
+  state.vendors = loaded.vendors;
+  state.guests = loaded.guests;
   
-  var eqData = await getOrDefault("equipment", null);
+  var eqData = loaded.equipment;
   if(eqData && eqData.bride && eqData.groom && (eqData.bride.length > 0 || eqData.groom.length > 0)){
     state.equipment = eqData;
   } else {
@@ -1907,9 +1994,9 @@ async function loadAll(){
     saveEquip();
   }
 
-  state.venue = await getOrDefault("venue", {dates:[], list:[]});
+  state.venue = loaded.venue;
   
-  var storedVDB = await getOrDefault("venueDB", null);
+  var storedVDB = loaded.venueDB;
   if(storedVDB && storedVDB.length > 0){
     state.venueDB = storedVDB;
   } else {
@@ -1917,14 +2004,14 @@ async function loadAll(){
     saveVenueDB();
   }
 
-  state.inspiration = await getOrDefault("inspiration", []);
-  state.coupleInfo = await getOrDefault("coupleInfo", {bride:"", groom:"", email:"", phone:""});
+  state.inspiration = loaded.inspiration;
+  state.coupleInfo = loaded.coupleInfo;
   
-  var alcDef = { guests:300, drinkersPct:75, vodka:6, vodkaPrice:90, venue_vodka:false, whiskey:8, whiskeyPrice:120, venue_whiskey:false, arak:8, arakPrice:70, venue_arak:false, wine:4, winePrice:40, venue_wine:false, cava:4, cavaPrice:30, venue_cava:false, beer:1, beerPrice:10, venue_beer:false, extrasCost:500 };
-  state.alcohol = await getOrDefault("alcohol", alcDef);
+
+  state.alcohol = loaded.alcohol;
   
-  var vcDef = { basePrice:"", guests:"", sound:"", design:"", extrasPerPerson:"", tipsPerPerson:"" };
-  var storedVC = await getOrDefault("venueCalc", vcDef);
+
+  var storedVC = loaded.venueCalc;
   if(storedVC.extras !== undefined && storedVC.extrasPerPerson === undefined) {
     storedVC.extrasPerPerson = storedVC.extras || "";
   }
@@ -3068,8 +3155,8 @@ async function enterJournal(user){
 }
 firebase.auth().onAuthStateChanged(async function(user){
   if(activeSessionUid && activeSessionUid!==user?.uid){location.reload();return;}
-  if(!user){byId("shell").style.display="none";byId("authScreen").style.display="flex";return;}
-  activeSessionUid=user.uid;currentUser=user;
+  if(!user){window.bjDone();byId("shell").style.display="none";byId("authScreen").style.display="flex";return;}
+  window.bjLoading();activeSessionUid=user.uid;currentUser=user;
   await storageReady;
   byId("authScreen").style.display="none";
   byId("shell").style.display="none";
@@ -3082,7 +3169,7 @@ firebase.auth().onAuthStateChanged(async function(user){
   }catch(error){
     byId("authScreen").style.display="flex";
     alert("לא ניתן לאמת את מצב החשבון. בדקו את החיבור ורעננו את העמוד.");
-  }
+  }finally{window.bjDone()}
 });
 byId("acceptPolicy").onchange=function(){
   document.querySelector('[data-act="welcome-start"]').disabled=!this.checked;
@@ -3258,8 +3345,8 @@ mainEl.addEventListener("click", function(e){
     if(taskItem){
       taskItem.done = t.checked;
       saveTasks();
-      if(taskItem.done && typeof confetti === "function"){
-        confetti({particleCount: 40, spread: 60, origin: { y: 0.8 }});
+      if(taskItem.done && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+        lib27("party").then(()=>confetti({particleCount:40,spread:60,origin:{y:0.8}})).catch(()=>{});
       }
       renderTab();
     }
@@ -3570,8 +3657,9 @@ mainEl.addEventListener("change", function(e){
   if(t.id === "guestExcelInput" && t.files && t.files[0]){
     var file = t.files[0];
     var reader = new FileReader();
-    reader.onload = function(evt){
+    reader.onload = async function(evt){
       try{
+        if(!window.XLSX)await lib27("excel");
         var data = new Uint8Array(evt.target.result);
         var workbook = XLSX.read(data, {type: 'array'});
         var firstSheet = workbook.SheetNames[0];
@@ -3872,7 +3960,7 @@ document.addEventListener("click", async function(e){
   }
 });
 
-})();
+});
 </script>
 </body>
 </html>
